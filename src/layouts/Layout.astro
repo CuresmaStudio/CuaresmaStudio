@@ -1,0 +1,18 @@
+---
+const { title = "OLYMPO | Elitist Fitness Sanctuary" } = Astro.props;
+
+---
+
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-primary/30 font-body transition-colors duration-1000">
+    <slot />
+
+</body>
+</html>

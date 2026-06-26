@@ -1,0 +1,61 @@
+<!-- Aumentamos el padding lateral a px-8 y en pantallas grandes a md:px-12 lg:px-16 -->
+<nav class="fixed top-0 left-0 w-full z-50 px-8 md:px-12 lg:px-16 py-4 border-b border-white/5 bg-black/20 backdrop-blur-xl transition-all duration-300">
+  <div class="relative max-w-7xl mx-auto flex items-center">
+    
+    <!-- 1. LOGO SECTION -->
+    <div class="flex-1 flex justify-start">
+      <a href="/" class="flex items-center gap-3 group focus:outline-none" aria-label="Ir al inicio">
+        <!-- SVG MÁS GRANDE: Cambiamos de w-9 a w-12 (o w-14 si lo quieres aún más grande) -->
+        <div class="w-12 md:w-14 h-auto flex-shrink-0 text-white transition-transform duration-500 group-hover:scale-105">
+          <svg viewBox="0 0 65 21" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+            <g transform="matrix(1,0,0,1,-2287.827612,-1693.422166)">
+              <g transform="matrix(1,0,0,4,2266.793384,1673.210688)">
+                <g transform="matrix(3.007483,0,0,0.252712,809.492937,-164.223334)">
+                  <g transform="matrix(0.582162,0,0,0.582162,-111.893742,282.59247)">
+                    <g transform="matrix(0.166076,0,0,0.319778,-329.249518,646.038204)">
+                      <path d="M428.249,170.455C428.595,169.93 444.963,149.497 458.905,130.371C463.179,124.509 483.509,98.142 484.19,96.966L501.793,112.917L468.471,153.152L476.332,125.457L428.249,170.455Z" fill="currentColor"/>
+                    </g>
+                    <g transform="matrix(-0.166076,0,0,0.319778,-149.647657,646.038204)">
+                      <path d="M428.249,170.455C428.595,169.93 444.963,149.497 458.905,130.371C463.179,124.509 483.509,98.142 484.19,96.966L501.793,112.917L468.471,153.152L476.332,125.457L428.249,170.455Z" fill="currentColor"/>
+                    </g>
+                    <g transform="matrix(0.13039,0,0,0.319778,-307.821043,645.680251)">
+                      <path d="M524.478,104.867L420.352,171.574C421.004,170.768 458.371,139.46 484.53,109.981C505.861,85.943 523.174,62.806 524.459,60.999C524.465,61.009 524.472,61.047 524.478,61.111C524.484,61.047 524.49,61.009 524.497,60.999C525.781,62.806 543.094,85.943 564.425,109.981C590.584,139.46 627.951,170.768 628.603,171.574L524.478,104.867Z" fill="currentColor"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <!-- TEXTO MÁS PEQUEÑO: Cambiamos de text-xl a text-base/text-lg -->
+        <div class="text-base md:text-lg font-display font-black tracking-[0.25em] text-white leading-none mt-0.5">
+          OLYMPO<span class="text-cyan-glow opacity-70 group-hover:opacity-100 transition-opacity duration-300">.</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- 2. DESKTOP NAVIGATION -->
+    <div class="hidden ml-10 md:flex justify-center items-center gap-10 text-xs font-medium tracking-[0.15em] uppercase text-white/60">
+      <a href="#experiencia" class="relative group py-2 hover:text-white transition-colors duration-300">
+        La Experiencia
+        <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-cyan-glow transition-all duration-300 group-hover:w-full"></span>
+      </a>
+      <a href="#tecnologia" class="relative group py-2 hover:text-white transition-colors duration-300">
+        Tecnología
+        <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-cyan-glow transition-all duration-300 group-hover:w-full"></span>
+      </a>
+      
+    </div>
+    
+    <!-- 3. ACTIONS & MOBILE MENU -->
+    <div class="flex-1 flex justify-end items-center gap-4">
+      <a href="#reserva" class="relative px-6 py-2.5 rounded-sm bg-white/5 border border-white/10 text-xs font-semibold tracking-[0.15em] uppercase text-white hover:bg-cyan-glow/10 hover:border-cyan-glow/40 hover:text-cyan-glow transition-all duration-500 overflow-hidden group">
+        <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-cyan-glow/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
+        <span class="relative z-10">Unirse</span>
+      </a>
+      
+
+    </div>
+
+  </div>
+</nav>
