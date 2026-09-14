@@ -1,13 +1,109 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import {motion} from "framer-motion";
+import MainBackground from "../components/react/MainBackground";
+import React from "react";
+import Nube from "../components/react/Nube";
+import Postal from  "../components/Postal.astro"
+import Servicios from "../components/Servicios.astro"
+import { getCollection } from 'astro:content';
+const postals = await getCollection('postals');
+const pageTitle = "Home Page";
+
 ---
 
-<Layout title="OLYMPO | Elitist Fitness Sanctuary">
+<Layout>
+    <!-- El contenedor principal es fixed para que se quede quieto mientras los textos cambian -->
+    <div id="text-container" class="h-[80vh] w-screen fixed top-0 left-0 flex flex-col items-center justify-center overflow-hidden z-30 transition-opacity duration-700">
+        <h1 id="title-1" class="text-5xl text-[#d44a0e]  font-bushi  text-center absolute transition-all duration-700 ease-in-out will-change-transform opacity-100 translate-y-0 scale-100">
+            cuaresma studio
+        </h1>
+        <p id="title-2" class="text-4xl text-[#d44a0e]  font-bushi text-center absolute transition-all duration-700 ease-in-out will-change-transform opacity-0 translate-y-10 scale-95">
+            llevándote a puerto seguro
+        </p>
+    </div>
 
-	<main class="min-h-screen overflow-x-hidden">
+    <!-- Div espaciador para dar lugar al scroll del intro -->
+    <div id="intro-spacer" class="h-[20vh]"></div>
+
+
+    <script>
+        const container = document.getElementById('text-container');
+        const h1 = document.getElementById('title-1');
+        const p = document.getElementById('title-2');
+
+        function handleScroll() {
+            const scrollY = window.scrollY;
+
+            if (!h1 || !p || !container) {
+                return;
+            }
+
+            // 1. Fase del primer texto (0 a 150px)
+            if (scrollY < 150) {
+                h1.classList.replace('opacity-0', 'opacity-100');
+                h1.classList.replace('-translate-y-10', 'translate-y-0');
+                h1.classList.replace('scale-95', 'scale-100');
+
+                p.classList.replace('opacity-100', 'opacity-0');
+                p.classList.replace('translate-y-0', 'translate-y-10');
+                p.classList.replace('scale-100', 'scale-95');
+            }
+            // 2. Fase del segundo texto (150px a 400px)
+            else if (scrollY >= 150 && scrollY < 400) {
+                h1.classList.replace('opacity-100', 'opacity-0');
+                h1.classList.replace('translate-y-0', '-translate-y-10');
+                h1.classList.replace('scale-100', 'scale-95');
+
+                p.classList.replace('opacity-0', 'opacity-100');
+                p.classList.replace('translate-y-10', 'translate-y-0');
+                p.classList.replace('scale-95', 'scale-100');
+            }
+
+            // 3. Ocultar todo el intro al pasar cierto punto (ej. 600px)
+            if (scrollY > 600) {
+                container.style.opacity = '0';
+                container.style.pointerEvents = 'none'; // Importante para poder hacer clic en lo de abajo
+            } else {
+                container.style.opacity = '1';
+                container.style.pointerEvents = 'auto';
+            }
+        }
+
+        // Ejecutar al hacer scroll
+        window.addEventListener('scroll', handleScroll);
+
+        // Ejecutar una vez al cargar para verificar la posición inicial
+        window.addEventListener('DOMContentLoaded', handleScroll);
+    </script>
+
+<div class="h-[120vh]"/>
 
 
 
-	</main>
+
+<Servicios/>
+
+
+    <main class="flex-col  justify-center align-middle mx-2">
+        {postals.map((postal) => (
+                <Postal
+                        id={postal.id}
+                        title={postal.data.title}
+                        backtitle={postal.data.backtitle}
+                        image={postal.data.image}
+                        link={postal.data.link}
+                        footer={postal.data.footer}
+                        stamp={postal.data.stamp}
+                        message={postal.body}
+                />
+        ))}
+    </main>
+
+    <section class="min-h-screen flex flex-col justify-center ">
+
+
+    </section>
+
+
 </Layout>
+

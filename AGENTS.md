@@ -1,24 +1,20 @@
 # Agent Guide: Olympo Gym
 
-This repository is a minimal Astro project using Tailwind CSS 4.
-
-## Technical Stack
-- **Framework:** Astro 6+ (using `.astro` components)
-- **Styling:** Tailwind CSS 4 (via `@tailwindcss/vite` plugin)
-- **Runtime:** Node.js >= 22.12.0
+## Stack
+- **Framework:** Astro 6+ (with React integration)
+- **Styling:** Tailwind CSS 4 (via `@tailwindcss/vite`)
 
 ## Critical Commands
-- `npm run dev`: Start development server (port 4321).
-- `npm run build`: Production build (outputs to `/dist`).
-- `npx astro check`: Run type-checking and Astro-specific linting (recommended before committing).
-- `npx astro add <integration>`: Add Astro integrations.
+- `npm run dev`: Start dev server (port 4321).
+- `npm run build`: Build production assets (`/dist`).
+- `npx astro check`: Type-checking & linting.
 
 ## Architecture & Conventions
-- **Routing:** File-based routing in `src/pages/`.
-- **Layouts:** Shared page shells are in `src/layouts/`.
-- **Styles:** Global styles are in `src/styles/global.css`. Tailwind 4 is configured in `astro.config.mjs` via Vite; there is no standard `tailwind.config.js`.
-- **Components:** Reusable UI elements go in `src/components/`.
+- **Routing:** File-based in `src/pages/`.
+- **Layouts:** `src/layouts/`.
+- **Styles:** Global styles in `src/styles/global.css`. 
+- **Tailwind 4:** Configured in `astro.config.mjs` via Vite plugin. `tailwind.config.mjs` is empty/unused.
 
-## Verification Workflow
-1. **Lint/Typecheck:** `npx astro check`
-2. **Build:** `npm run build` to ensure no bundling errors.
+## Verification
+1. Run `npx astro check` to validate types and syntax.
+2. Run `npm run build` to verify production readiness.

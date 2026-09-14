@@ -1,61 +1,148 @@
-<!-- Aumentamos el padding lateral a px-8 y en pantallas grandes a md:px-12 lg:px-16 -->
-<nav class="fixed top-0 left-0 w-full z-50 px-8 md:px-12 lg:px-16 py-4 border-b border-white/5 bg-black/20 backdrop-blur-xl transition-all duration-300">
-  <div class="relative max-w-7xl mx-auto flex items-center">
-    
-    <!-- 1. LOGO SECTION -->
-    <div class="flex-1 flex justify-start">
-      <a href="/" class="flex items-center gap-3 group focus:outline-none" aria-label="Ir al inicio">
-        <!-- SVG MÁS GRANDE: Cambiamos de w-9 a w-12 (o w-14 si lo quieres aún más grande) -->
-        <div class="w-12 md:w-14 h-auto flex-shrink-0 text-white transition-transform duration-500 group-hover:scale-105">
-          <svg viewBox="0 0 65 21" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
-            <g transform="matrix(1,0,0,1,-2287.827612,-1693.422166)">
-              <g transform="matrix(1,0,0,4,2266.793384,1673.210688)">
-                <g transform="matrix(3.007483,0,0,0.252712,809.492937,-164.223334)">
-                  <g transform="matrix(0.582162,0,0,0.582162,-111.893742,282.59247)">
-                    <g transform="matrix(0.166076,0,0,0.319778,-329.249518,646.038204)">
-                      <path d="M428.249,170.455C428.595,169.93 444.963,149.497 458.905,130.371C463.179,124.509 483.509,98.142 484.19,96.966L501.793,112.917L468.471,153.152L476.332,125.457L428.249,170.455Z" fill="currentColor"/>
-                    </g>
-                    <g transform="matrix(-0.166076,0,0,0.319778,-149.647657,646.038204)">
-                      <path d="M428.249,170.455C428.595,169.93 444.963,149.497 458.905,130.371C463.179,124.509 483.509,98.142 484.19,96.966L501.793,112.917L468.471,153.152L476.332,125.457L428.249,170.455Z" fill="currentColor"/>
-                    </g>
-                    <g transform="matrix(0.13039,0,0,0.319778,-307.821043,645.680251)">
-                      <path d="M524.478,104.867L420.352,171.574C421.004,170.768 458.371,139.46 484.53,109.981C505.861,85.943 523.174,62.806 524.459,60.999C524.465,61.009 524.472,61.047 524.478,61.111C524.484,61.047 524.49,61.009 524.497,60.999C525.781,62.806 543.094,85.943 564.425,109.981C590.584,139.46 627.951,170.768 628.603,171.574L524.478,104.867Z" fill="currentColor"/>
-                    </g>
-                  </g>
-                </g>
-              </g>
+---
+// src/components/Navbar.astro
+import React from "react";---
+<header id="headerid" class="relative bg-transparent text-white px-6 py-5 z-[100] transition-colors duration-500">
+    <div class="flex justify-between items-center max-w-7xl mx-auto w-full">
+
+        <!-- Logo SVG -->
+        <a href="/" class="relative z-[120] block w-10 h-10 md:w-24 md:h-24 transition-transform duration-200 hover:scale-[1.02]" aria-label="Inicio">
+            <svg viewBox="0 0 132 141" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" class="w-full h-full" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;">
+        <g transform="matrix(1,0,0,1,-112.532963,-584.170369)">
+          <g>
+            <g transform="matrix(1,0,0,1,109.901972,701.184791)">
+              <path d="M128.497,13.052C136.759,14.113 136.345,21.315 126.542,22.793C123.288,23.284 104.573,26.105 85.478,20.561C37.02,6.49 27.792,14.043 11.401,18.242C0.371,21.068 0.552,12.035 7.469,9.423C36.115,-1.398 58.264,4.04 62.557,5.094C115.362,18.058 115.919,13.448 128.497,13.052Z" style="fill:white;fill-opacity:0.98;"/>
             </g>
-          </svg>
+              <g transform="matrix(1,0,0,1,-1253.098028,-413.815209)">
+              <path d="M1370.289,1114.403L1420.753,1097.443L1486.729,1076.323L1448.73,1117.703C1425.585,1105.471 1397.44,1107.736 1370.289,1114.403ZM1427.187,1081.196L1423.591,1062.44L1413.418,1002.361L1449.399,1033.075L1486.729,1062.38L1427.187,1081.196ZM1408.493,1059.76L1412.811,1085.321L1371.542,1098.548C1371.542,1098.548 1396.084,1056.051 1403.966,1036.209L1408.493,1059.76Z" style="fill:white;stroke:white;stroke-width:8.75px;"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+        </a>
+
+
+
+
+
+        <!-- Botón de Menú -->
+        <button id="menu-btn" class="group relative z-[120] flex flex-col justify-around w-6 h-5 p-0 bg-transparent border-0 cursor-pointer focus:outline-none" aria-label="Abrir menú" aria-expanded="false">
+            <span class="w-full h-5  rounded transition-transform duration-300 ease-in-out origin-center group-aria-expanded:translate-y-[6px] group-aria-expanded:rotate-45"> <svg width="100%" height="100%" viewBox="0 0 24 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve"  style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;">
+    <g transform="matrix(1,0,0,1,-1119.998027,-23.202556)">
+        <g transform="matrix(0.118657,0.016977,-0.02246,0.156982,1080.356741,-60.527215)">
+            <path d="M443.106,509.197C443.106,509.197 473.368,491.127 496.737,489.228C512.811,487.923 545.16,493.833 565.756,494.382C569.729,494.488 573.507,494.412 577.067,494.203C598.724,492.935 612.282,486.76 612.282,486.76" style="fill:none;stroke:white;stroke-width:21.34px;"/>
+        </g>
+    </g>
+</svg></span>
+            <span class="w-full h-5  rounded transition-opacity duration-300 ease-in-out group-aria-expanded:opacity-0"> <svg width="100%" height="100%" viewBox="0 0 24 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve"  style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;">
+    <g transform="matrix(1,0,0,1,-1119.998027,-23.202556)">
+        <g transform="matrix(0.118657,0.016977,-0.02246,0.156982,1080.356741,-60.527215)">
+            <path d="M443.106,509.197C443.106,509.197 473.368,491.127 496.737,489.228C512.811,487.923 545.16,493.833 565.756,494.382C569.729,494.488 573.507,494.412 577.067,494.203C598.724,492.935 612.282,486.76 612.282,486.76" style="fill:none;stroke:white;stroke-width:21.34px;"/>
+        </g>
+    </g>
+</svg></span>
+            <span class="w-full h-5  rounded transition-transform duration-300 ease-in-out origin-center group-aria-expanded:-translate-y-[8px] group-aria-expanded:-rotate-45">
+                 <svg width="100%" height="100%" viewBox="0 0 24 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve"  style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;">
+    <g transform="matrix(1,0,0,1,-1119.998027,-23.202556)">
+        <g transform="matrix(0.118657,0.016977,-0.02246,0.156982,1080.356741,-60.527215)">
+            <path d="M443.106,509.197C443.106,509.197 473.368,491.127 496.737,489.228C512.811,487.923 545.16,493.833 565.756,494.382C569.729,494.488 573.507,494.412 577.067,494.203C598.724,492.935 612.282,486.76 612.282,486.76" style="fill:none;stroke:white;stroke-width:21.34px;"/>
+        </g>
+    </g>
+</svg>
+            </span>
+        </button>
+    </div>
+
+    <!-- Menú Desplegable (Con posición fija y solo transición de opacidad) -->
+    <nav id="mobile-menu" class="absolute top-0 left-0 w-full bg-transparent flex flex-col z-50">
+        <div class="bg-[#1f2973] flex flex-col font-veneer items-center justify-center pt-28 pb-12 min-h-[65vh] gap-4">
+            <a href="/" class="mobile-link text-[#e0e1dd] no-underline text-4xl md:text-5xl py-4 w-full text-center opacity-0 transition-all duration-300 ease-out">Inicio</a>
+            <a href="/portfolio" class="mobile-link text-[#e0e1dd] no-underline text-4xl md:text-5xl py-4 w-full text-center opacity-0 transition-all duration-300 ease-out">Portafolio</a>
+            <a href="/contacto" class="mobile-link text-[#e0e1dd] no-underline text-4xl md:text-5xl py-4 w-full text-center opacity-0 transition-all duration-300 ease-out">Contacto</a>
         </div>
-        <!-- TEXTO MÁS PEQUEÑO: Cambiamos de text-xl a text-base/text-lg -->
-        <div class="text-base md:text-lg font-display font-black tracking-[0.25em] text-white leading-none mt-0.5">
-          OLYMPO<span class="text-cyan-glow opacity-70 group-hover:opacity-100 transition-opacity duration-300">.</span>
+
+        <!-- Contenedor de Olas (Posición estática en la base) -->
+        <div class="relative w-full h-[60px] [transform:scaleY(-1)] -mt-px overflow-hidden pointer-events-none leading-[0]">
+            <svg class="relative w-full h-[60px] min-h-[60px]" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+                <defs>
+                    <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18v44h-352z" />
+                </defs>
+                <g class="parallax">
+                    <use xlink:href="#gentle-wave" x="48" y="0" fill="#4c5ac2" />
+                    <use xlink:href="#gentle-wave" x="48" y="3" fill="#223096" />
+                    <use xlink:href="#gentle-wave" x="48" y="5" fill="#1f2973" />
+                </g>
+            </svg>
         </div>
-      </a>
-    </div>
+    </nav>
+</header>
 
-    <!-- 2. DESKTOP NAVIGATION -->
-    <div class="hidden ml-10 md:flex justify-center items-center gap-10 text-xs font-medium tracking-[0.15em] uppercase text-white/60">
-      <a href="#experiencia" class="relative group py-2 hover:text-white transition-colors duration-300">
-        La Experiencia
-        <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-cyan-glow transition-all duration-300 group-hover:w-full"></span>
-      </a>
-      <a href="#tecnologia" class="relative group py-2 hover:text-white transition-colors duration-300">
-        Tecnología
-        <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-cyan-glow transition-all duration-300 group-hover:w-full"></span>
-      </a>
-      
-    </div>
-    
-    <!-- 3. ACTIONS & MOBILE MENU -->
-    <div class="flex-1 flex justify-end items-center gap-4">
-      <a href="#reserva" class="relative px-6 py-2.5 rounded-sm bg-white/5 border border-white/10 text-xs font-semibold tracking-[0.15em] uppercase text-white hover:bg-cyan-glow/10 hover:border-cyan-glow/40 hover:text-cyan-glow transition-all duration-500 overflow-hidden group">
-        <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-cyan-glow/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
-        <span class="relative z-10">Unirse</span>
-      </a>
-      
+<style>
+    /* --- Comportamiento Estático (Solo Opacidad y Visibilidad) --- */
+    #mobile-menu {
+        max-height: 85vh;
+        min-height: 85vh;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+    }
 
-    </div>
+    #mobile-menu.open {
+        opacity: 1;
+        visibility: visible;
+    }
 
-  </div>
-</nav>
+    /* Animación interna de los enlaces */
+    #mobile-menu.open .mobile-link {
+        opacity: 1;
+    }
+
+    /* Retardos progresivos para el desvanecimiento de los enlaces */
+    #mobile-menu.open .mobile-link:nth-child(1) { transition-delay: 150ms; }
+    #mobile-menu.open .mobile-link:nth-child(2) { transition-delay: 250ms; }
+    #mobile-menu.open .mobile-link:nth-child(3) { transition-delay: 350ms; }
+
+    /* Parallax de las olas (Animación horizontal infinita) */
+    .parallax > use {
+        animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite;
+    }
+    .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; }
+    .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; }
+    .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; }
+
+    @keyframes move-forever {
+        0% { transform: translate3d(-90px, 0, 0); }
+        100% { transform: translate3d(85px, 0, 0); }
+    }
+</style>
+
+<script>
+    const setupNavigation = () => {
+        const btn = document.getElementById('menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        const header = document.getElementById('headerid');
+
+        if (btn && menu) {
+            btn.addEventListener('click', () => {
+                const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                btn.setAttribute('aria-expanded', !isExpanded ? 'true' : 'false');
+
+                menu.classList.toggle('open');
+
+                if (header) {
+                    header.classList.toggle('bg-[#1f2973]');
+                }
+            });
+        }
+    };
+
+    setupNavigation();
+    document.addEventListener('astro:after-swap', setupNavigation);
+</script>
+
+
+
+
+
+
+
+

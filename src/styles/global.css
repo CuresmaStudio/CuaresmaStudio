@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* 1. Definir los archivos de fuente */
+@font-face {
+    font-family: "Bushi";
+    src: url('../fonts/BushiRetroDemo-Regular.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Veneer";
+    src: url('../fonts/Veneer.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 2. Configurar el tema (esto reemplaza al tailwind.config.js) */
+@theme {
+    --font-bushi: "Bushi", sans-serif;
+    --font-veneer: "Veneer", serif;
+}
+
+/* 3. Tus otros imports de Fontsource */
+@import "@fontsource/montserrat/900.css";
+@import "@fontsource/inter/400.css";

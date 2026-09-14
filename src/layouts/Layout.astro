@@ -1,18 +1,49 @@
 ---
-const { title = "OLYMPO | Elitist Fitness Sanctuary" } = Astro.props;
+import '../styles/global.css';
+const pageTitle = "Cuaresma Studio";
+import Navbar from '../components/Navbar.astro';
+import MainBackground from "../components/react/MainBackground";
+import SeaSky from "../components/react/Gaviotas";
+import Nube from "../components/react/Nube";
+
 
 ---
-
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
 </head>
-<body class="bg-surface text-on-surface antialiased selection:bg-primary/30 font-body transition-colors duration-1000">
+<body class="min-h-screen bg-[#e5d595] ">
+<header class="fixed min-w-screen z-50" >
+    <Navbar/>
+</header>
+<div class="fixed inset-0 z-40 pointer-events-none">
+    <MainBackground client:load/>
+</div>
+
+<div class="fixed w-screen h-screen  inset-0 -z-40  ">
+    <div class="absolute top-10 -right-60">
+        <Nube/>
+    </div>
+
+</div>
+
+<div class="fixed inset-0 -z-10 top-20 right-0 ">
+    <SeaSky client:load/>
+</div>
+
+
+<main class="px-2 flex flex-col items-center" >
     <slot />
+</main>
+
+
+
+
+
 
 </body>
 </html>
