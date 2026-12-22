@@ -9,21 +9,139 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
   <div class="ancho">
     <h2 class="titulo">Postales de viaje</h2>
     <p class="entrada">Algunos proyectos en los que hemos navegado. Dales la vuelta.</p>
-    <div class="mesa">
-      {postales.map((p) => <Postal id={p.id} {...p.data} message={p.body} />)}
+    <div class="carrusel" role="group" aria-roledescription="carrusel" aria-label="Proyectos">
+      <div class="mesa">
+        {postales.map((p, i) => (
+          <div class="puesto" data-lugar={i}><Postal id={p.id} {...p.data} message={p.body} /></div>
+        ))}
+      </div>
+      <div class="mandos">
+        <button type="button" data-paso="-1" aria-label="Postal anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c-3-2-5 2-8 0s-5 0-8 0m5-6-5 6 5 6" /></svg>
+        </button>
+        <div class="puntos">
+          {postales.map((p, i) => (
+            <button type="button" data-ir={i} aria-label={`Ver ${p.data.backtitle}`} aria-current={i === 0 ? 'true' : undefined} />
+          ))}
+        </div>
+        <button type="button" data-paso="1" aria-label="Postal siguiente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c3 2 5-2 8 0s5 0 8 0m-5-6 5 6-5 6" /></svg>
+        </button>
+      </div>
     </div>
   </div>
   <Marea tonos={['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973']} />
 </section>
 
+<script>
+  const carrusel = document.querySelector<HTMLElement>('.carrusel')!;
+  const puestos = [...carrusel.querySelectorAll<HTMLElement>('.puesto')];
+  const puntos = [...carrusel.querySelectorAll<HTMLElement>('[data-ir]')];
+  const escritorio = matchMedia('(min-width: 62rem)');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  const n = puestos.length;
+  let activa = 0;
+  let automatico = true; // se apaga en cuanto alguien toma el mando
+  let visible = false;
+
+  const ir = (i: number) => {
+    const antes = puestos[activa];
+    activa = (i + n) % n;
+    if (antes !== puestos[activa]) antes.querySelector('.postal')!.dispatchEvent(new Event('postal:frente'));
+    puestos.forEach((p, j) => {
+      p.dataset.lugar = String((j - activa + n) % n);
+    });
+    puntos.forEach((p, j) => (j === activa ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
+  };
+
+  carrusel.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    automatico = false;
+    const paso = t.closest<HTMLElement>('[data-paso]');
+    const punto = t.closest<HTMLElement>('[data-ir]');
+    if (paso) return ir(activa + Number(paso.dataset.paso));
+    if (punto) return ir(Number(punto.dataset.ir));
+    const puesto = t.closest<HTMLElement>('.puesto');
+    // Una postal del fondo primero viene al frente; la del frente se gira.
+    if (escritorio.matches && puesto && puesto.dataset.lugar !== '0') {
+      e.stopPropagation();
+      ir(puestos.indexOf(puesto));
+    }
+  }, true);
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.4 }).observe(carrusel);
+  setInterval(() => {
+    const ocupado = carrusel.matches(':hover, :focus-within') || document.hidden;
+    if (automatico && visible && !ocupado && escritorio.matches && !quieto.matches) ir(activa + 1);
+  }, 4500);
+</script>
+
 <style>
-  .trabajos { background: var(--papel); }
+  .trabajos { background: var(--papel); overflow-x: clip; }
   .ancho { padding-block: clamp(3rem, 6vw, 5rem); }
   .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
-  .mesa { display: grid; gap: 2.5rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
-  @media (min-width: 62rem) {
-    .mesa { grid-template-columns: 1.45fr 1fr; gap: 3.5rem; align-items: center; }
-    .mesa > :global(:nth-child(odd)) { rotate: -1.5deg; }
-    .mesa > :global(:nth-child(even)) { rotate: 2deg; translate: 0 2.5rem; }
+  .carrusel { margin-top: clamp(2rem, 4vw, 3.5rem); }
+
+  /* Móvil y tableta: tira que se desliza con el dedo. */
+  @media (max-width: 61.9rem) {
+    .mesa {
+      display: flex;
+      gap: 1.25rem;
+      margin-inline: calc(var(--margen) * -1);
+      padding: 0 var(--margen) 2.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--margen);
+      scrollbar-width: none;
+    }
+    .puesto { flex: 0 0 min(86vw, 34rem); scroll-snap-align: start; }
+    .mandos { display: none; }
   }
+
+  /* Escritorio: una postal grande al frente y las siguientes esperando a la derecha. */
+  @media (min-width: 62rem) {
+    .mesa { display: grid; }
+    .puesto {
+      grid-area: 1 / 1;
+      width: 59%;
+      transform-origin: 0 50%;
+      cursor: pointer;
+      transition: transform 0.85s cubic-bezier(0.3, 0.75, 0.25, 1), opacity 0.5s, visibility 0.85s;
+      transform: translateX(215%) scale(0.4) rotate(4deg);
+      opacity: 0;
+      visibility: hidden;
+    }
+    .puesto[data-lugar='0'] { z-index: 3; transform: rotate(-1.5deg); opacity: 1; visibility: visible; }
+    .puesto[data-lugar='1'] { z-index: 2; transform: translateX(106%) translateY(5%) scale(0.6) rotate(2.5deg); opacity: 1; visibility: visible; }
+    .puesto[data-lugar='2'] { z-index: 1; transform: translateX(152%) translateY(-9%) scale(0.44) rotate(-3deg); opacity: 1; visibility: visible; }
+    .puesto[data-lugar='4'] { transform: translateX(-60%) scale(0.9) rotate(-7deg); }
+    .puesto:not([data-lugar='0']) :global(.girar) { visibility: hidden; }
+    .puesto:not([data-lugar='0']):hover :global(.hoja) { transform: translateY(-0.75rem); }
+    .mandos { display: flex; align-items: center; justify-content: center; gap: 1.25rem; width: 59%; margin-top: 2rem; }
+  }
+
+  .mandos > button {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3rem;
+    border-radius: 1.5rem 1.25rem 1.55rem 1.15rem / 1.3rem 1.5rem 1.2rem 1.45rem;
+    background: var(--marino);
+    color: var(--papel);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .mandos > button:hover { background: #303fad; }
+  .mandos svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .puntos { display: flex; }
+  .puntos button { display: grid; place-items: center; width: 1.75rem; height: 2.75rem; cursor: pointer; }
+  .puntos button::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.7rem;
+    border-radius: 48% 52% 45% 55% / 55% 46% 54% 45%;
+    background: #76b4d2;
+    transition: width 0.35s, background 0.35s;
+  }
+  .puntos [aria-current]::before { width: 1.6rem; background: var(--marino); }
 </style>

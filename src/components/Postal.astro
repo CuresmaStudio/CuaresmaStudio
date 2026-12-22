@@ -10,9 +10,18 @@ interface Props {
   stamp: string;
   message?: string;
   link?: string;
+  linkText: string;
+  tema: 'mar' | 'carmin' | 'jade' | 'sol';
   footer: string;
 }
-const { id, title, backtitle, image, stamp, message, link, footer } = Astro.props;
+const { id, title, backtitle, image, stamp, message, link, linkText, tema, footer } = Astro.props;
+const temas = {
+  mar: { fondo: '#e5d595', letra: '#d04a00', familia: 'Oceano', tonos: undefined },
+  carmin: { fondo: '#6e0718', letra: '#f9f2e9', familia: 'sol', tonos: ['#851426', '#a02c3b', '#bd5058', '#d98482'] },
+  jade: { fondo: '#86bfbb', letra: '#0d3f41', familia: 'Oceano', tonos: ['#6fb0ad', '#56a09f', '#439291', '#328385', '#287779', '#216b6d', '#17595b', '#0d3f41'] },
+  sol: { fondo: '#050d4d', letra: '#f9f2e9', familia: 'sol', tonos: undefined },
+} as const;
+const t = temas[tema];
 const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Completo.svg`;
 ---
 <article class="postal" id={`postal-${id}`}>
@@ -21,7 +30,7 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
       {image ? (
         <Image src={image} alt={`Vista del proyecto ${backtitle}`} widths={[600, 1000, 1640]} sizes="(max-width: 62rem) 92vw, 52rem" />
       ) : (
-        <div class="dibujo"><Ondas familia="Oceano" /><strong>{backtitle}</strong></div>
+        <div class:list={['dibujo', t.familia]} style={`background:${t.fondo};color:${t.letra}`}><Ondas familia={t.familia} tonos={t.tonos && [...t.tonos]} /><strong>{backtitle}</strong></div>
       )}
       <h3>{title}</h3>
     </div>
@@ -33,7 +42,7 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
       </div>
       <div class="direccion">
         <div class="estampilla"><img src={barco} alt="" width="132" height="141" /><span>{stamp}</span></div>
-        {link ? <a href={link}>Visitar el sitio</a> : <><i /><i /><i /></>}
+        {link ? <a href={link}>{linkText}</a> : <><i /><i /><i /></>}
       </div>
     </div>
   </div>
@@ -53,6 +62,7 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
       frente.inert = vuelta;
       dorso.inert = !vuelta;
     };
+    postal.addEventListener('postal:frente', () => postal.classList.contains('vuelta') && girar());
     postal.addEventListener('click', (e) => {
       if (!(e.target as Element).closest('a')) girar();
     });
@@ -77,16 +87,18 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
   .frente { display: flex; flex-direction: column; padding: 0.75rem 0.75rem 0; }
   .frente :global(img), .dibujo { width: 100%; aspect-ratio: 1643 / 950; object-fit: cover; }
   h3 { padding: 1rem 4rem 1rem 0.35rem; font: 1.4rem/1.2 var(--font-veneer); }
-  .dibujo { position: relative; overflow: hidden; background: var(--arena); }
+  .dibujo { position: relative; overflow: hidden; }
   .dibujo :global(.ondas) { position: absolute; left: -6%; top: 40%; width: 88%; }
   .dibujo strong {
     position: absolute;
     inset: 11% 8% auto;
-    font: 400 clamp(1.9rem, 3.6vw, 3rem)/1 var(--font-bushi);
-    color: #d04a00;
+    font: 400 clamp(2.1rem, 5vw, 4.4rem)/1 var(--font-bushi);
     text-align: right;
     text-transform: lowercase;
   }
+
+  .dibujo.sol :global(.ondas) { left: auto; right: -14%; top: 26%; width: 62%; }
+  .dibujo.sol strong { inset: 12% 8% auto; text-align: left; }
 
   .dorso { display: grid; grid-template-columns: 1.35fr 1fr; padding: clamp(1rem, 2.5vw, 2.25rem); transform: rotateY(180deg); }
   .mensaje { display: flex; flex-direction: column; padding-right: clamp(0.9rem, 2.5vw, 2.25rem); border-right: 1px solid #c6c2b3; }

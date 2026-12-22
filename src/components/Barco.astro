@@ -62,6 +62,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
     return true; // pie de página
   };
 
+  let meta = NaN;
   let x = NaN;
   let y = NaN;
   let giro = 0;
@@ -85,7 +86,9 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
     let fin = aT(w * 0.14);
     const flotacion = linea.getBoundingClientRect().top + 5;
     while (fin < 0.5 && en(fin)[1] > flotacion) fin += 0.02; // la ola se hunde: no seguir bajo el agua
-    const t = entre(aT(w * 0.82), fin, limitar(avance / 0.7));
+    let inicio = aT(w * 0.82);
+    while (inicio > 0.5 && en(inicio)[1] > flotacion - 25) inicio -= 0.02;
+    const t = entre(inicio, fin, limitar(avance / 0.7));
     const orilla = suave(limitar((avance - 0.7) / 0.3)); // sale de la ola y sigue por el agua hasta la izquierda
     const [ox, oy] = en(t);
     const [cx, cy] = [entre(ox, w * 0.12, orilla), entre(oy, flotacion + 26, orilla)];
@@ -104,13 +107,17 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
   const mover = () => {
     marco = 0;
     const d = destino();
+    if (Number.isNaN(meta)) meta = d.x;
+    if (Math.abs(d.x - meta) > 0.5) {
+      barco.classList.toggle('vuelta', d.x < meta);
+      meta = d.x;
+    }
     const k = quieto || Number.isNaN(x) ? 1 : 0.13;
     if (Number.isNaN(x)) [x, y, giro] = [quieto ? d.x : d.x + innerWidth * 0.06, d.y + (quieto ? 0 : 14), d.giro];
     const dx = (d.x - x) * k;
     x += dx;
     y += (d.y - y) * k;
     giro += (d.giro - giro) * k;
-    if (Math.abs(dx) > 0.6) barco.classList.toggle('vuelta', dx < 0);
     barco.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${giro.toFixed(2)}deg)`;
     barco.classList.toggle('claro', d.bajada > 0.15 && (y < hero.getBoundingClientRect().bottom || oscuro(x, y - 30)));
     document.documentElement.style.setProperty('--menu', oscuro(menu.offsetLeft + menu.offsetWidth / 2, menu.offsetTop + menu.offsetHeight / 2) ? 'var(--papel)' : 'var(--abismo)');
@@ -132,7 +139,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
   #barco { position: absolute; top: 0; left: 0; color: var(--abismo); transition: color 0.35s; will-change: transform; }
   #barco:global(.claro) { color: var(--papel); }
   /* El punto (0, 0) del barco es la línea de flotación. */
-  .rumbo-barco { width: clamp(3.6rem, 5vw, 5rem); margin: 0 0 0 calc(clamp(3.6rem, 5vw, 5rem) / -2); translate: 0 -100%; transition: scale 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+  .rumbo-barco { width: clamp(3.6rem, 5vw, 5rem); margin: 0 0 0 calc(clamp(3.6rem, 5vw, 5rem) / -2); translate: 0 -100%; transition: scale 0.18s ease-out; }
   #barco:global(.vuelta) .rumbo-barco { scale: -1 1; }
   #barco { height: 0; }
   .rumbo-barco svg { display: block; width: 100%; transform-origin: 50% 100%; animation: cabeceo 3.8s ease-in-out infinite alternate; }

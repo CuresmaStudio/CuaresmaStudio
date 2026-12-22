@@ -12,7 +12,10 @@ const postals = defineCollection({
       image: image().optional(),
       stamp: z.string(),
       footer: z.string().default('Edición especial · Cuaresma Studio'),
-      link: z.url().optional(),
+      link: z.string().optional(),
+      linkText: z.string().default('Visitar el sitio'),
+      /** Colores de la ilustración cuando no hay imagen. */
+      tema: z.enum(['mar', 'carmin', 'jade', 'sol']).default('mar'),
       order: z.number().default(99),
     }),
 });
