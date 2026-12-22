@@ -17,7 +17,7 @@
 
 ## Diseño
 - Idea central: ondas concéntricas en distintos tonos de un mismo color. `Ondas.astro` apila los SVG numerados de `public/` (Oceano, sol, Nube, botón); `Marea.astro` hace la transición de color entre secciones.
-- `Barco.astro` mueve los dos barcos (portada y base) sobre la superficie real del agua (`src/lib/olas.ts`) y decide el color del barco y del icono de menú según el fondo. La portada nunca retiene el scroll: el barco va por tiempo y el lema está escrito en la ola (`renglon()` en `ondas.ts`), siempre visible. `.pulso` (global.css) da el pulso a sol, nube y botones.
+- `Barco.astro` mueve los dos barcos (portada y base) sobre la superficie real del agua (`src/lib/olas.ts`) y decide el color del barco y del icono de menú según el fondo. La portada nunca retiene el scroll: el barco va por tiempo y el lema está siempre visible. `Rumbo.astro` es un mapa del tesoro (versión apaisada y vertical). `.pulso` (global.css) da el pulso a sol, nube y botones.
 - Colores: `public/paletacolores web.svg`. Tipografías: Bushi (títulos; la demo no trae números), Veneer (etiquetas y números), Figtree (texto).
 - Datos de contacto y menú: `src/data/sitio.ts`. Proyectos: `src/content/postals/*.md`.
 - La web se sirve bajo `/CuaresmaStudio`: usar `import.meta.env.BASE_URL` para enlazar archivos de `public/`.

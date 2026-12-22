@@ -11,7 +11,7 @@ const postals = defineCollection({
       /** Sin imagen, la postal se ilustra con las ondas del océano. */
       image: image().optional(),
       stamp: z.string(),
-      footer: z.string().default('Edición especial · Cuaresma Studio'),
+      footer: z.string().default('Edición especial · Cuaresma Estudio'),
       link: z.string().optional(),
       linkText: z.string().default('Visitar el sitio'),
       /** Colores de la ilustración cuando no hay imagen. */

@@ -81,30 +81,6 @@ export function cresta(familia: Familia): Punto[] {
 }
 
 /**
- * Renglón que sigue la cresta por dentro de la ola, a `hondo` unidades de la superficie.
- * Arranca bajo el agua, para que un texto pueda salir de ella. `en(x)` da la distancia recorrida hasta x.
- */
-export function renglon(familia: Familia, hondo: number) {
-  const c = cresta(familia).filter(([x]) => x > 200 && x < 885);
-  const dentro = c.slice(1, -1).map(([x, y], i): Punto => {
-    const [dx, dy] = [c[i + 2][0] - c[i][0], c[i + 2][1] - c[i][1]];
-    const l = Math.hypot(dx, dy);
-    return [x - (dy / l) * hondo, y + (dx / l) * hondo];
-  });
-  // Media móvil: borra las esquinas del dibujo, que harían saltar las letras.
-  const puntos = dentro.map((_, i): Punto => {
-    const v = dentro.slice(Math.max(0, i - 3), i + 4);
-    return [r(v.reduce((s, q) => s + q[0], 0) / v.length), r(v.reduce((s, q) => s + q[1], 0) / v.length)];
-  });
-  const en = (x: number) => {
-    let l = 0;
-    for (let i = 1; i < puntos.length && puntos[i][0] <= x; i++) l += Math.hypot(puntos[i][0] - puntos[i - 1][0], puntos[i][1] - puntos[i - 1][1]);
-    return r(l);
-  };
-  return { d: `M${puntos.join('L')}`, en };
-}
-
-/**
  * Banda ondulada que se repite cada 1440 unidades, para desplazarla sin costuras.
  * Rellena desde la onda hasta `hasta`: el alto del dibujo (marea) o 0 (ola que cae desde arriba).
  */

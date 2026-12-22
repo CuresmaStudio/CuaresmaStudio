@@ -11,7 +11,7 @@ const curva = readFileSync('public/Curva Menú.svg', 'utf8')
 const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
 ---
 <header class="cabecera">
-  <a class="logo" href={base} aria-label="Cuaresma Studio, inicio">
+  <a class="logo" href={base} aria-label="Cuaresma Estudio, inicio">
     <img src={`${base}Barco Blanco Completo.svg`} alt="" width="132" height="141" />
   </a>
 </header>
@@ -131,5 +131,11 @@ const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
     transform: none;
     transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1), color 0.2s;
     transition-delay: calc(0.4s + var(--i) * 70ms), calc(0.4s + var(--i) * 70ms), 0s;
+  }
+
+  /* En móvil el dibujo es menor, pero la zona de toque se mantiene. */
+  @media (max-width: 47.9rem) {
+    .logo img { width: 1.95rem; }
+    .olas { top: 0.7rem; right: calc(var(--margen) - 0.8rem); gap: 2px; padding: 0.95rem 0.8rem; }
   }
 </style>
