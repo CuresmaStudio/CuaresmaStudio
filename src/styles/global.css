@@ -48,6 +48,18 @@ section[id] { scroll-margin-top: 1rem; }
   to { transform: translate(0.6%, -0.7%) rotate(0.8deg); }
 }
 
+/* La ola grande no respira: el barco navega sobre su contorno exacto. */
+.mar .onda:first-child { animation: none !important; }
+
+/* Barco: su punto (0, 0) es la línea de flotación. */
+.barco { --talla: clamp(3.6rem, 5vw, 5rem); position: absolute; top: 0; left: 0; height: 0; color: var(--abismo); transition: color 0.35s; will-change: transform; }
+.barco.claro { color: var(--papel); }
+.barco > div { width: var(--talla); margin-left: calc(var(--talla) / -2); translate: 0 -100%; transition: scale 0.18s ease-out; }
+.barco.vuelta > div { scale: -1 1; }
+/* Uniones redondeadas, como en el archivo original. */
+.barco-svg { display: block; width: 100%; overflow: visible; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 100%; animation: cabeceo 3.8s ease-in-out infinite alternate; }
+@keyframes cabeceo { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+
 /* Pulso: nace en el centro y cada tono, al recibirlo, se agranda y se aclara. */
 .pulso .onda { animation: pulso var(--ritmo, 2.8s) ease-out calc((var(--capas, 5) - var(--i)) * 0.16s) infinite; }
 @keyframes pulso {

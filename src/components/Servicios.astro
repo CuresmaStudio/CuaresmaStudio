@@ -165,7 +165,7 @@ const curva = readFileSync('public/Curva Menú.svg', 'utf8').match(/<g[\s\S]*<\/
   h3 { font: clamp(1.9rem, 3.6vw, 3.4rem)/1.1 var(--font-bushi); text-wrap: balance; }
   .detalle p { margin: 1.25rem 0 1.75rem; font-size: 1.1875rem; line-height: 1.6; }
   li { display: flex; align-items: center; gap: 0.9rem; padding: 0.4rem 0; font-size: 1.0625rem; font-weight: 650; }
-  li svg { flex: none; width: 1.6rem; overflow: visible; }
+  li svg { stroke-linecap: round; flex: none; width: 1.6rem; overflow: visible; }
   .panel :global(.pedir) { --letra: var(--papel); position: absolute; right: 13%; top: 50%; width: 12rem; translate: 0 -50%; }
   .panel:not(.activo) :global(.onda) { animation: none; }
 

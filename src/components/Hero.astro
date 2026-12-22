@@ -1,5 +1,5 @@
 ---
-import { ondas } from '../lib/ondas';
+import { barcoAzul, ondas } from '../lib/ondas';
 import Marea from './Marea.astro';
 import Ondas from './Ondas.astro';
 
@@ -44,6 +44,8 @@ let n = 0;
       </a>
     </div>
 
+    <!-- Detrás del agua: el casco siempre queda tapado por la ola. -->
+    <div class="barco" id="barco-ola" aria-hidden="true"><div><svg class="barco-svg" viewBox="0 0 126 136" set:html={barcoAzul} /></div></div>
     <Ondas familia="Oceano" class="mar" />
     <Marea tonos={['#1f2973', '#121950', '#050d4d']} />
   </div>

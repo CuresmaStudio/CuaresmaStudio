@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ANCHO_BANDA, pendiente, superficie } from './olas';
 
 /**
  * Los recursos "Oceano 1..8", "sol 1..4", "Nube 1..4" y "botón 1..5" de public/ son capas de un
@@ -69,11 +70,10 @@ export function cresta(familia: Familia): Punto[] {
   const [ida, vuelta] = [girado.slice(0, derecha + 1), [...girado.slice(derecha), girado[0]].reverse()];
   const alto = (l: Punto[]) => l.reduce((s, q) => s + q[1], 0) / l.length;
   const arriba = alto(ida) < alto(vuelta) ? ida : vuelta;
-  // Solo el tramo navegable: sin las caídas de los extremos.
   const [min, ancho] = [arriba[0][0], arriba[arriba.length - 1][0] - arriba[0][0]];
-  // Muestreo uniforme en x, para que el barco avance a ritmo constante.
-  return Array.from({ length: 61 }, (_, i): Punto => {
-    const x = min + ancho * (0.2 + (0.72 * i) / 60);
+  // Muestreo uniforme en x: permite saber la altura de la ola en cualquier punto.
+  return Array.from({ length: 81 }, (_, i): Punto => {
+    const x = min + (ancho * i) / 80;
     const j = Math.max(1, arriba.findIndex((q) => q[0] >= x));
     const [p, q] = [arriba[j - 1], arriba[j]];
     return [r(x), r(p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0] || 1))];
@@ -85,15 +85,18 @@ export function cresta(familia: Familia): Punto[] {
  * Rellena desde la onda hasta `hasta`: el alto del dibujo (marea) o 0 (ola que cae desde arriba).
  */
 export function banda(i: number, base: number, hasta: number) {
-  const k = (2 * Math.PI) / 1440;
-  const [a1, a2, f1, f2] = [15 + (i % 3) * 5, 5 + (i % 2) * 5, i * 1.15, i * 2.3];
-  const y = (x: number) => base + a1 * Math.sin(k * x + f1) + a2 * Math.sin(2 * k * x + f2);
-  const m = (x: number) => a1 * k * Math.cos(k * x + f1) + 2 * a2 * k * Math.cos(2 * k * x + f2);
+  const y = (x: number) => superficie(i, base, x);
+  const m = (x: number) => pendiente(i, x);
   const paso = 180;
   let d = `M0,${r(y(0))}`;
-  for (let x = 0; x < 2880; x += paso) {
+  for (let x = 0; x < ANCHO_BANDA; x += paso) {
     const s = x + paso;
     d += `C${x + 60},${r(y(x) + m(x) * 60)} ${s - 60},${r(y(s) - m(s) * 60)} ${s},${r(y(s))}`;
   }
   return `${d}V${hasta}H0Z`;
 }
+
+/** Interior del barco azul, para teñirlo con `color`. El svg que lo contenga debe llevar la clase `barco-svg`. */
+export const barcoAzul = readFileSync(join(carpeta, 'Barco Azul sin ola.svg'), 'utf8')
+  .match(/<g[\s\S]*<\/g>/)![0]
+  .replaceAll('rgb(5,13,77)', 'currentColor');

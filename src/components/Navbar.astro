@@ -81,7 +81,7 @@ const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
     cursor: pointer;
     transition: color 0.35s;
   }
-  .olas svg { display: block; width: 100%; overflow: visible; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.25s; }
+  .olas svg { stroke-linecap: round; stroke-linejoin: round; display: block; width: 100%; overflow: visible; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.25s; }
   .olas:not(.cerrar):hover svg:nth-child(odd) { transform: translateX(-4px); }
   .olas:not(.cerrar):hover svg:nth-child(even) { transform: translateX(4px); }
 
