@@ -9,6 +9,8 @@ const gaviotas = [
   { y: 52, s: 0.55, t: 46, d: -30 },
   { y: 18, s: 0.7, t: 40, d: -22 },
 ];
+// El botón principal: cuatro tonos concéntricos, como los de public/botón N.svg.
+const tonosIdea = ['#e4a760', '#eb9430', '#e18011', '#bf4300'];
 let n = 0;
 ---
 <section class="hero" id="inicio">
@@ -37,8 +39,8 @@ let n = 0;
       </div>
       <p class="oferta">Software a medida y automatizaciones para tu negocio</p>
       <a class="idea" href="#contacto">
-        <span class="gota pulso"><Ondas familia="botón" tonos={['#e4a760', '#eb9430', '#e18011', '#e05311', '#d04a00']} /></span>
-        Cuéntanos tu idea
+        {tonosIdea.map((c, i) => <i class="piedra" style={`--i:${i};--c:${c}`} />)}
+        <span>Cuéntanos tu idea</span>
       </a>
     </div>
 
@@ -75,15 +77,30 @@ let n = 0;
   .hero:global(.segundo-texto) .lema { opacity: 1; transform: none; }
 
   .oferta { margin-top: 1.4rem; font-size: clamp(1.4rem, 2.15vw, 2.1rem); font-weight: 550; line-height: 1.3; text-wrap: balance; }
-  .idea { display: inline-flex; align-items: center; gap: 0.75rem; margin-top: 1.1rem; font-size: 1.3rem; font-weight: 700; }
-  .idea { text-decoration: underline transparent 2px; text-underline-offset: 0.35em; transition: text-decoration-color 0.2s; }
-  .idea:hover { text-decoration-color: #d04a00; }
-  .gota { --fuerza: 1.18; width: 2.9rem; }
+  .idea { position: relative; display: grid; place-items: center; min-width: 17.5rem; height: 5.6rem; margin-top: 1rem; color: var(--papel); font-size: 1.3rem; font-weight: 750; }
+  .idea > span { position: relative; translate: 0 -1px; }
+  .piedra {
+    position: absolute;
+    inset: calc(var(--i) * 0.45rem);
+    /* Cantos desiguales, de piedra; cada anillo reduce su radio para que el grosor sea parejo. */
+    --q: calc(var(--i) * 0.42rem);
+    border-radius: calc(3rem - var(--q)) calc(2.5rem - var(--q)) calc(3.1rem - var(--q)) calc(2.3rem - var(--q)) / calc(2.6rem - var(--q)) calc(3rem - var(--q)) calc(2.4rem - var(--q)) calc(2.9rem - var(--q));
+    background: var(--c);
+    transition: scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc((3 - var(--i)) * 40ms);
+    animation: latido 3s ease-out calc((3 - var(--i)) * 0.17s) infinite;
+  }
+  .piedra:nth-of-type(4) { --luz: 0%; --fuerza: 1.02; }
+  .idea:hover .piedra { scale: 1.05; }
+  .idea:active .piedra { scale: 0.97; }
+  @keyframes latido {
+    0%, 70%, 100% { transform: scale(1); background: var(--c); }
+    28% { transform: scale(var(--fuerza, 1.06)); background: color-mix(in oklab, var(--c), white var(--luz, 34%)); }
+  }
   .oferta, .idea { animation: asomar 0.8s 0.85s both; }
   .idea { animation-delay: 1.05s; }
   @keyframes asomar { from { opacity: 0; transform: translateY(1rem); } }
 
-  .escena > :global(.mar) { position: absolute; top: max(63svh, 28.5rem); left: 50%; width: max(84vw, 62rem); translate: -56% 0; }
+  .escena > :global(.mar) { position: absolute; top: max(63svh, 28.5rem); left: 50%; width: max(84vw, 62rem); translate: -44% 0; }
 
   .gaviotas svg {
     position: absolute;
@@ -105,14 +122,14 @@ let n = 0;
   @media (max-width: 47.9rem) {
     .sol { top: -30vw; left: -28vw; width: 84vw; }
     .nube { top: 14%; right: -22vw; width: 44vw; }
-    .texto { top: max(21svh, 9rem); }
+    .texto { top: max(18svh, 7.5rem); }
     h1 { font-size: min(17.2vw, 7rem); }
     .palabra { display: block; }
     .gaviotas svg:nth-child(2) { display: none; }
     .lema { font-size: min(11.6vw, 5rem); }
     .lema span { display: block; }
     .oferta { max-width: 21rem; margin-top: 1rem; }
-    .escena > :global(.mar) { top: max(66svh, 30rem); width: 150vw; translate: -47% 0; }
+    .escena > :global(.mar) { top: max(69svh, 33rem); width: 150vw; translate: -41% 0; }
   }
   @media (prefers-reduced-motion: reduce) { .gaviotas svg { left: calc(60% + var(--s) * 20%); } }
 </style>

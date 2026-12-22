@@ -71,8 +71,13 @@ export function cresta(familia: Familia): Punto[] {
   const arriba = alto(ida) < alto(vuelta) ? ida : vuelta;
   // Solo el tramo navegable: sin las caídas de los extremos.
   const [min, ancho] = [arriba[0][0], arriba[arriba.length - 1][0] - arriba[0][0]];
-  const tramo = arriba.filter((q) => q[0] > min + ancho * 0.36 && q[0] < min + ancho * 0.88);
-  return Array.from({ length: 41 }, (_, i) => tramo[Math.round((i / 40) * (tramo.length - 1))]);
+  // Muestreo uniforme en x, para que el barco avance a ritmo constante.
+  return Array.from({ length: 61 }, (_, i): Punto => {
+    const x = min + ancho * (0.2 + (0.72 * i) / 60);
+    const j = Math.max(1, arriba.findIndex((q) => q[0] >= x));
+    const [p, q] = [arriba[j - 1], arriba[j]];
+    return [r(x), r(p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0] || 1))];
+  });
 }
 
 /**
