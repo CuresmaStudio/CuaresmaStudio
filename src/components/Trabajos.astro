@@ -8,7 +8,10 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
 <section class="trabajos" id="trabajos">
   <div class="ancho">
     <h2 class="titulo">Postales de viaje</h2>
-    <p class="entrada">Algunos proyectos en los que hemos navegado. Dales la vuelta.</p>
+    <p class="entrada">Algunos proyectos en los que hemos navegado.
+      <span class="con-raton">Dales la vuelta.</span>
+      <span class="con-dedo">Desliza para ver más y toca una para darle la vuelta.</span>
+    </p>
     <div class="carrusel" role="group" aria-roledescription="carrusel" aria-label="Proyectos">
       <div class="mesa">
         {postales.map((p, i) => (
@@ -44,13 +47,20 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
   let automatico = true; // se apaga en cuanto alguien toma el mando
   let visible = false;
 
-  const ir = (i: number) => {
+  const mesa = carrusel.querySelector<HTMLElement>('.mesa')!;
+  /** Posición de scroll que deja una postal al principio de la tira (móvil). */
+  const inicioDe = (i: number) => puestos[i].offsetLeft - puestos[0].offsetLeft;
+
+  const ir = (i: number, deslizar = true) => {
     const antes = puestos[activa];
     activa = (i + n) % n;
     if (antes !== puestos[activa]) antes.querySelector('.postal')!.dispatchEvent(new Event('postal:frente'));
     puestos.forEach((p, j) => {
       p.dataset.lugar = String((j - activa + n) % n);
     });
+    if (deslizar && !escritorio.matches) {
+      mesa.scrollTo({ left: inicioDe(activa), behavior: quieto.matches ? 'auto' : 'smooth' });
+    }
     puntos.forEach((p, j) => (j === activa ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
   };
 
@@ -68,6 +78,27 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
       ir(puestos.indexOf(puesto));
     }
   }, true);
+
+  // Al deslizar con el dedo, los puntos siguen a la postal que queda delante.
+  let espera = 0;
+  mesa.addEventListener('scroll', () => {
+    clearTimeout(espera);
+    espera = window.setTimeout(() => {
+      if (escritorio.matches) return;
+      const alFinal = mesa.scrollLeft >= mesa.scrollWidth - mesa.clientWidth - 4;
+      const distancias = puestos.map((_, i) => Math.abs(inicioDe(i) - mesa.scrollLeft));
+      const cerca = alFinal ? n - 1 : distancias.indexOf(Math.min(...distancias));
+      if (cerca !== activa) ir(cerca, false);
+    }, 90);
+  }, { passive: true });
+
+  // La primera vez que se ven en móvil, las postales se asoman para mostrar que se deslizan.
+  const asomo = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    asomo.disconnect();
+    if (!escritorio.matches && !quieto.matches && mesa.scrollLeft === 0) mesa.classList.add('asomo');
+  }, { threshold: 0.7 });
+  asomo.observe(mesa);
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.4 }).observe(carrusel);
   setInterval(() => {
@@ -88,18 +119,22 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
       display: flex;
       gap: 1.25rem;
       margin-inline: calc(var(--margen) * -1);
-      padding: 0 var(--margen) 2.5rem;
+      padding: 0 var(--margen) 2rem;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-padding-inline: var(--margen);
       scrollbar-width: none;
     }
-    .puesto { flex: 0 0 min(86vw, 34rem); scroll-snap-align: start; }
-    .mandos { display: none; }
+    .puesto { flex: 0 0 min(77vw, 32rem); scroll-snap-align: start; }
+    .mesa:global(.asomo) .puesto { animation: asomo 1.1s cubic-bezier(0.4, 0, 0.3, 1) 0.35s 2; }
+    @keyframes asomo { 45% { transform: translateX(-3.75rem); } }
+    .con-raton { display: none; }
+    .mandos { display: flex; align-items: center; justify-content: space-between; }
   }
 
   /* Escritorio: una postal grande al frente y las siguientes esperando a la derecha. */
   @media (min-width: 62rem) {
+    .con-dedo { display: none; }
     .mesa { display: grid; }
     .puesto {
       grid-area: 1 / 1;
