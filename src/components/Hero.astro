@@ -52,9 +52,8 @@ let n = 0;
 </section>
 
 <style>
-  /* La escena se queda quieta mientras el texto cambia y el barco cruza la cresta. */
-  .hero { --avance: 0; position: relative; height: calc(max(100svh, 43rem) + 65svh); background: var(--arena); }
-  .escena { position: sticky; top: 0; height: max(100svh, 43rem); overflow: hidden; isolation: isolate; }
+  .hero { --avance: 0; background: var(--arena); }
+  .escena { position: relative; height: max(100svh, 43rem); overflow: hidden; isolation: isolate; }
 
   .sol { --ritmo: 4.2s; --fuerza: 1.12; --luz: 0%; position: absolute; top: -15vw; left: -13vw; width: 38vw; transform: translateY(calc(var(--avance) * -6rem)); }
   .nube { --ritmo: 5.5s; --fuerza: 1.05; --luz: 25%; position: absolute; top: 13%; right: -7vw; width: 20vw; transform: translateX(calc(var(--avance) * 4rem)); }
