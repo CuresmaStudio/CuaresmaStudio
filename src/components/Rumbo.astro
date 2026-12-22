@@ -27,7 +27,7 @@ function hoja(w: number, h: number, m: number, semilla: number) {
     const pasos = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 15);
     return Array.from({ length: pasos }, (_, i): P => {
       const t = i / pasos;
-      const r = () => (azar(++k) - 0.5) * 7 + Math.sin(k * 0.55) * 2.5;
+      const r = () => (azar(++k) - 0.5) * 2.6 + Math.sin(k * 0.4) * 1.4;
       return [n(a[0] + (b[0] - a[0]) * t + r()), n(a[1] + (b[1] - a[1]) * t + r())];
     });
   });
@@ -51,95 +51,94 @@ function costa([cx, cy]: P, rx: number, ry: number, semilla: number) {
 
 const mapas = [
   {
-    clase: 'apaisado', w: 1200, h: 720,
-    islas: [[142, 165, 90, 86], [288, 520, 98, 88], [690, 165, 94, 84], [816, 545, 98, 92], [82, 590, 38, 24], [1100, 372, 56, 28], [520, 300, 30, 18]],
-    ruta: 'M140,232C130,330 70,400 110,440S185,415 238,470M340,480C450,440 415,345 500,350S560,250 622,205M735,222C800,300 640,340 680,405S760,430 786,482',
-    olas: [[210, 372], [585, 372], [470, 70], [1010, 330], [905, 400], [80, 300], [1120, 660], [180, 660]],
-    pliegues: 'M400,20V700M800,20V700M20,360H1180',
+    clase: 'apaisado', w: 1200, h: 720, marco: 26, rosa: [1078, 330],
+    islas: [[142, 165, 78, 72], [288, 520, 84, 76], [690, 165, 80, 72], [816, 545, 84, 78], [520, 300, 24, 14], [92, 618, 22, 13]],
+    ruta: 'M140,238C130,330 70,400 110,440S165,425 218,478M352,488C450,440 415,345 500,350S560,250 622,212M735,228C800,300 640,340 680,405S750,430 778,470',
+    sondas: [[210, 350, 12], [470, 90, 18], [585, 385, 24], [950, 420, 31], [600, 655, 27], [400, 270, 9], [1090, 80, 42], [175, 650, 15], [860, 330, 22], [960, 660, 36]],
+    pliegues: 'M400,8V712M800,8V712M8,360H1192',
   },
   {
-    clase: 'vertical', w: 360, h: 1240,
-    islas: [[79, 155, 50, 68], [281, 465, 50, 68], [79, 775, 50, 68], [281, 1085, 50, 72], [316, 294, 20, 13], [42, 625, 17, 12], [62, 966, 22, 10]],
-    ruta: 'M82,222C80,300 150,270 190,305S270,330 280,392M278,532C280,610 210,580 170,615S88,640 80,702M82,842C80,920 150,890 190,925S270,950 280,1012',
-    olas: [[262, 262], [70, 338], [315, 640], [120, 575], [60, 1205], [215, 50]],
-    pliegues: 'M180,14V1226M14,310H346M14,620H346M14,930H346',
+    clase: 'vertical', w: 360, h: 1240, marco: 13, rosa: [297, 934],
+    islas: [[80, 155, 41, 56], [280, 465, 41, 56], [80, 775, 41, 56], [280, 1085, 41, 58], [306, 296, 15, 10], [52, 625, 14, 10]],
+    ruta: 'M80,226C78,300 150,270 190,305S282,330 280,390M280,538C280,610 210,580 170,615S80,640 80,700M80,848C80,920 150,890 190,925S282,950 280,1008',
+    sondas: [[250, 262, 12], [62, 322, 18], [306, 625, 24], [110, 590, 15], [60, 945, 31], [140, 965, 27], [70, 1205, 36], [225, 50, 9]],
+    pliegues: 'M180,5V1235M5,310H355M5,620H355M5,930H355',
   },
 ];
+
+// Ocho puntas de la rosa: cada una con una cara llena y otra vacía, como en las cartas grabadas.
+const punta = (giro: number, largo: number, ancho: number) => ({ giro, llena: `M0,0L${ancho},${-ancho}L0,${-largo}Z`, vacia: `M0,0L${-ancho},${-ancho}L0,${-largo}Z` });
+const rosa = [...[45, 135, 225, 315].map((g) => punta(g, 33, 6)), ...[0, 90, 180, 270].map((g) => punta(g, 48, 8))];
 ---
 <section class="rumbo" id="rumbo">
   <div class="ancho">
     <h2 class="titulo">Cómo trabajamos</h2>
-    <p class="entrada">De la primera conversación a puerto, siguiendo la ruta hasta el tesoro.</p>
+    <p class="entrada">De la primera conversación a puerto, en cuatro etapas.</p>
     <div class="mapa">
       {mapas.map((m, k) => (
         <svg class={`fondo ${m.clase}`} viewBox={`0 0 ${m.w} ${m.h}`} preserveAspectRatio="none" aria-hidden="true">
-          <defs><mask id={`trazo-${k}`} maskUnits="userSpaceOnUse" x="0" y="0" width={m.w} height={m.h}><path class="avance" d={m.ruta} pathLength="1" /></mask></defs>
-          <path d={hoja(m.w, m.h, 5, 3)} fill="#c9691a" transform="translate(0 7)" />
-          <path d={hoja(m.w, m.h, 5, 3)} fill="#e4a760" />
-          <path d={hoja(m.w, m.h, 11, 40)} fill="#e5d595" />
-          <path d={hoja(m.w, m.h, 18, 90)} fill="#f0e7c3" />
+          <defs>
+            <mask id={`trazo-${k}`} maskUnits="userSpaceOnUse" x="0" y="0" width={m.w} height={m.h}><path class="avance" d={m.ruta} pathLength="1" /></mask>
+            <clipPath id={`marco-${k}`}><rect x={m.marco} y={m.marco} width={m.w - 2 * m.marco} height={m.h - 2 * m.marco} /></clipPath>
+          </defs>
+          <path d={hoja(m.w, m.h, 3, 3)} fill="#c9a86a" transform="translate(0 4)" />
+          <path d={hoja(m.w, m.h, 3, 3)} fill="#e6d9b4" />
+          <path d={hoja(m.w, m.h, 6, 40)} fill="#f6efdf" />
           <path class="pliegues" d={m.pliegues} />
+          <path class="rumbos" clip-path={`url(#marco-${k})`} d={Array.from({ length: 16 }, (_, i) => {
+            const a = (i * Math.PI) / 8;
+            return `M${m.rosa}l${n(Math.cos(a) * 1500)},${n(Math.sin(a) * 1500)}`;
+          }).join('')} />
+          {[0, 5].map((d) => <path class="marco" d={`M${m.marco - d},${m.marco - d}H${m.w - m.marco + d}V${m.h - m.marco + d}H${m.marco - d}Z`} />)}
+          <path class="marco graduado" d={`M${m.marco - 2.5},${m.marco - 2.5}H${m.w - m.marco + 2.5}V${m.h - m.marco + 2.5}H${m.marco - 2.5}Z`} />
           {m.islas.map(([x, y, rx, ry], i) => (
             <g>
-              <path class="orilla" d={costa([x, y], rx * 1.2, ry * 1.2, i * 7)} opacity=".45" />
-              <path class="orilla" d={costa([x, y], rx * 1.09, ry * 1.09, i * 7)} />
-              <path d={costa([x, y], rx * 0.96, ry * 0.96, i * 7)} fill="#e5d595" />
-              <path d={costa([x, y], rx * 0.76, ry * 0.76, i * 7)} fill="#e4a760" />
-              <path d={costa([x, y], rx * 0.52, ry * 0.52, i * 7)} fill="#eb9430" />
+              {[1.36, 1.24, 1.13].map((f, j) => <path class="orilla" d={costa([x, y], rx * f, ry * f, i * 7)} opacity={0.25 + j * 0.2} />)}
+              <path class="tierra" d={costa([x, y], rx, ry, i * 7)} />
+              {[0.8, 0.58].map((f) => <path class="cota" d={costa([x, y], rx * f, ry * f, i * 7)} />)}
             </g>
           ))}
-          {m.olas.map(([x, y]) => <path class="olita" d={`M${x - 20},${y}q10,-9 20,0t20,0M${x - 6},${y + 11}q8,-7 16,0t16,0`} />)}
+          {m.sondas.map(([x, y, v]) => <text class="sonda" x={x} y={y}>{v}</text>)}
           <path class="ruta" d={m.ruta} mask={`url(#trazo-${k})`} />
         </svg>
       ))}
-      <svg class="adorno serpiente" viewBox="0 0 150 70" aria-hidden="true">
-        <g fill="none" stroke="#3a91bb" stroke-width="13" stroke-linecap="round"><path d="M30 60V30q0-16 -16-15" /><path d="M52 60q0-32 17-32t17 32M104 60q0-22 12-22t12 22" /></g>
-        <circle cx="23" cy="15" r="2.6" fill="#050d4d" />
-        <path d="M12 60q9-7 18 0t18 0 18 0 18 0 18 0 18 0 18 0" fill="none" stroke="#050d4d" stroke-width="4" stroke-linecap="round" />
+      <svg class="rosa" viewBox="-64 -72 128 136" aria-hidden="true">
+        <circle r="40" /><circle r="37" /><circle r="14" />
+        {rosa.map((r) => <g transform={`rotate(${r.giro})`}><path d={r.vacia} class="vacia" /><path d={r.llena} class="llena" /></g>)}
+        <text y="-54">N</text>
       </svg>
-      <svg class="adorno palmera" viewBox="0 0 70 80" aria-hidden="true" fill="none" stroke-linecap="round">
-        <path d="M30 76q-2-28 8-48" stroke="#8f2f00" stroke-width="6" />
-        <path d="M38 28Q22 12 8 26M38 28Q22 24 14 42M38 28Q36 8 54 6M38 28Q56 18 66 32M38 28Q52 28 56 46" stroke="#223096" stroke-width="6" />
-      </svg>
-      <svg class="adorno faro" viewBox="0 0 120 120" aria-hidden="true"><g><path d="M46 26 2 10v32zM74 26l44-16v32z" fill="#f9f2e9" /><path d="M46 18a14 14 0 0 1 28 0z" fill="#050d4d" /><rect x="48" y="18" width="24" height="17" fill="#f0e7c3" stroke="#050d4d" stroke-width="4.5" /><path d="M47 38h26l9 70H38z" fill="#f9f2e9" /><path d="M45 54h30l2.400 18H42.700zM40.200 91h39.600l2.200 17H38z" fill="#d04a00" /><path d="M47 38h26l9 70H38z" fill="none" stroke="#050d4d" stroke-width="5" stroke-linejoin="round" /><path d="M41 38h38" stroke="#050d4d" stroke-width="6" stroke-linecap="round" /></g></svg>
       <ol>
       {pasos.map((s, i) => (
         <li>
           <div class="escena-paso" aria-hidden="true">
-            <svg class="objeto" viewBox="0 0 120 120" style={`--i:${i}`}>
+            <svg class="objeto" viewBox="0 0 120 120">
               {i === 0 && (
-                <g transform="rotate(24 60 70)">
-                  <rect x="51" y="4" width="18" height="16" rx="4" fill="#d04a00" />
-                  <path d="M50 18h20v18c0 8 14 10 14 24v42a12 12 0 0 1-12 12H48a12 12 0 0 1-12-12V60c0-14 14-16 14-24z" fill="#f9f2e9" stroke="#050d4d" stroke-width="5" stroke-linejoin="round" />
-                  <rect x="48" y="58" width="24" height="42" rx="4" fill="#eb9430" />
-                  <path d="M54 69h12M54 79h12M54 89h7" stroke="#050d4d" stroke-width="3.5" stroke-linecap="round" />
+                <g transform="rotate(24 60 62)">
+                  <path d="M54 8h12v13H54z" class="acento" />
+                  <path d="M52 20h16v18c0 9 13 11 13 25v40a8 8 0 0 1-8 8H47a8 8 0 0 1-8-8V63c0-14 13-16 13-25z" class="papel" />
+                  <path d="M50 26h20M49 62h22v36H49zM54 71h12M54 79h12M54 87h7M75 64v36" />
                 </g>
               )}
               {i === 1 && (
                 <g>
-                  <rect x="50" y="2" width="20" height="16" rx="7" fill="#050d4d" />
-                  <circle cx="60" cy="64" r="47" fill="#f9f2e9" stroke="#050d4d" stroke-width="6" />
-                  <path d="M60 25v7M60 96v7M21 64h7M92 64h7" stroke="#050d4d" stroke-width="4" stroke-linecap="round" />
-                  <g class="aguja"><path d="M60 32 70 64H50z" fill="#d04a00" /><path d="M60 96 50 64h20z" fill="#050d4d" /><circle cx="60" cy="64" r="4" fill="#f9f2e9" /></g>
+                  <path d="M56 26 32 104l-3 10 8-7 27-76z" class="papel" /><path d="M64 26l24 78 3 10-8-7-27-76z" class="papel" />
+                  <path d="M43 78q17 9 34 0" /><path d="M56 6h8v12h-8z" class="acento" />
+                  <circle cx="60" cy="26" r="9" class="papel" /><circle cx="60" cy="26" r="2.5" class="lleno" />
+                  <path d="M20 114q40-14 80 0" stroke-dasharray="3 5" />
                 </g>
               )}
               {i === 2 && (
-                <g transform="translate(2 1) scale(.9) translate(-1366 -998)" stroke-width="8.75" stroke-linejoin="round" stroke-linecap="round">
-                  <path d={casco} fill="#050d4d" stroke="#050d4d" />
-                  <path d={velaChica} fill="#050d4d" stroke="#050d4d" />
-                  <path d={velaGrande} fill="#f9f2e9" stroke="#050d4d" stroke-width="4.5" stroke-dasharray="7 8" />
+                <g transform="translate(6 6) scale(.84) translate(-1366 -998)">
+                  <path d={casco} class="lleno" /><path d={velaChica} class="papel" />
+                  <path d={velaGrande} class="papel" stroke-dasharray="6 6" />
                 </g>
               )}
               {i === 3 && (
-                <g stroke="#050d4d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-                  <path d="M-20 92l30 28M10 92l-30 28" stroke="#d04a00" stroke-width="11" />
-                  <path d="M18 50 28 16q2-7 9-7h50q7 0 9 7l10 34z" fill="#8f2f00" />
-                  <path d="M27 50l7-25h56l7 25z" fill="#050d4d" />
-                  <path d="M26 56q4-17 15-10 7-17 19-6 12-13 19 3 13-5 17 13z" fill="#e5d595" stroke-width="4" />
-                  <path d="M18 52h88v42q0 6-6 6H24q-6 0-6-6z" fill="#d04a00" />
-                  <path d="M36 52v48M88 52v48" stroke="#eb9430" stroke-width="8" stroke-linecap="butt" />
-                  <path d="M18 52h88v42q0 6-6 6H24q-6 0-6-6z" fill="none" />
-                  <rect x="53" y="46" width="18" height="24" rx="4" fill="#eb9430" stroke-width="4" /><path d="M62 56v5" stroke-width="4" />
+                <g>
+                  <path d="M20 54V44q0-18 18-18h44q18 0 18 18v10z" class="papel" />
+                  <path d="M20 54h80v42H20z" class="papel" />
+                  <path d="M34 26.5V96M86 26.5V96M41 26V96M79 26V96M20 68h14M20 82h14M86 68h14M86 82h14M41 75h38" />
+                  <path d="M53 49h14v16H53z" class="acento" /><path d="M60 55v4" stroke="#f6efdf" />
                 </g>
               )}
             </svg>
@@ -164,10 +163,16 @@ const mapas = [
   .mapa { position: relative; margin-top: clamp(2rem, 3.5vw, 3.5rem); view-timeline: --mapa block; }
   .fondo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .fondo path { vector-effect: non-scaling-stroke; }
-  .pliegues { fill: none; stroke: #e5d595; stroke-width: 3; }
-  .orilla { fill: none; stroke: #3a91bb; stroke-width: 2; }
-  .olita { fill: none; stroke: #4c5ac2; stroke-width: 2.5; stroke-linecap: round; }
-  .ruta { fill: none; stroke: #d04a00; stroke-width: 6; stroke-dasharray: 15 13; stroke-linecap: round; }
+  .fondo :is(path, rect) { stroke-linejoin: round; }
+  .pliegues { fill: none; stroke: #e9dfc6; stroke-width: 2; }
+  .rumbos { fill: none; stroke: var(--abismo); stroke-width: 1; opacity: 0.09; }
+  .marco { fill: none; stroke: var(--abismo); stroke-width: 1; }
+  .fondo .graduado { stroke-width: 4; stroke-dasharray: 34 34; stroke-linejoin: miter; }
+  .orilla { fill: none; stroke: #3a7fa5; stroke-width: 1; }
+  .tierra { fill: #eadfbf; stroke: var(--abismo); stroke-width: 1.5; }
+  .cota { fill: none; stroke: #b99a5b; stroke-width: 1; }
+  .sonda { fill: var(--marino); opacity: 0.45; font: italic 500 12px var(--font-sans); }
+  .ruta { fill: none; stroke: #b03a00; stroke-width: 2.5; stroke-dasharray: 9 7; }
   /* Descubre la ruta al ritmo del scroll. Sin soporte o con movimiento reducido, se ve entera. */
   .fondo .avance { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1; vector-effect: none; }
   @supports (animation-timeline: view()) {
@@ -175,13 +180,15 @@ const mapas = [
   }
   @keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-  .adorno { position: absolute; translate: -50% -50%; overflow: visible; }
+  .rosa { position: absolute; translate: -50% -50%; fill: none; stroke: var(--abismo); stroke-width: 1; stroke-linejoin: round; }
+  .rosa .llena { fill: var(--abismo); }
+  .rosa .vacia { fill: #f6efdf; }
+  .rosa text { fill: var(--abismo); stroke: none; font: 16px var(--font-bushi); text-anchor: middle; }
 
-  .objeto { display: block; width: 100%; overflow: visible; transform-origin: 50% 90%; }
-  li:nth-child(odd) .objeto { animation: flotar 4.5s ease-in-out calc(var(--i) * -1.3s) infinite alternate; }
-  @keyframes flotar { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg) translateY(3px); } }
-  .aguja { transform-origin: 60px 64px; animation: buscar 5s ease-in-out infinite alternate; }
-  @keyframes buscar { from { transform: rotate(18deg); } 40% { transform: rotate(52deg); } to { transform: rotate(34deg); } }
+  .objeto { display: block; width: 100%; overflow: visible; fill: none; stroke: var(--abismo); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .papel { fill: #f6efdf; }
+  .acento { fill: #b03a00; }
+  .lleno { fill: var(--abismo); }
 
   ol { position: relative; }
   h3 { font: 1.65rem/1.1 var(--font-bushi); }
@@ -196,19 +203,17 @@ const mapas = [
     li { display: grid; grid-template-columns: 36% 1fr; column-gap: 7%; align-items: center; min-height: 19.4rem; padding-inline: 4% 7%; }
     li:nth-child(even) { grid-template-columns: 1fr 36%; padding-inline: 8% 4%; }
     li:nth-child(even) .escena-paso { order: 1; }
-    .escena-paso { width: min(6.2rem, 88%); margin-inline: auto; }
+    .escena-paso { width: min(4rem, 80%); margin-inline: auto; }
     h3 { font-size: 1.4rem; }
     .numero { display: block; line-height: 1; }
     .texto-paso p { font-size: 1rem; line-height: 1.45; }
-    .serpiente { left: 82%; top: 75.5%; width: 5rem; }
-    .palmera { left: 87.5%; top: 22%; width: 2.6rem; }
-    .faro { left: 17%; top: 75.4%; width: 3.2rem; }
+    .rosa { left: 82.5%; top: 75.3%; width: 4.6rem; }
     .fondo .avance { animation-range: entry-crossing calc(0% + 25vh) entry-crossing calc(100% + 25vh); }
   }
   @media (min-width: 68rem) {
     .vertical { display: none; }
     ol { height: clamp(44rem, 54vw, 48rem); }
-    .escena-paso { position: absolute; left: var(--x); top: var(--y); width: clamp(7.5rem, 10vw, 9.5rem); translate: -50% -50%; }
+    .escena-paso { position: absolute; left: var(--x); top: var(--y); width: clamp(5.6rem, 7.2vw, 7rem); translate: -50% -50%; }
     .texto-paso { position: absolute; left: calc(var(--x) + 12%); top: var(--y); width: 21.5%; translate: 0 -50%; }
     li:nth-child(1) { --x: 11.8%; --y: 22%; }
     li:nth-child(2) { --x: 24%; --y: 72%; }
@@ -216,8 +221,6 @@ const mapas = [
     li:nth-child(4) { --x: 68%; --y: 76%; }
     li:nth-child(2) .texto-paso { width: 19.5%; }
     li:nth-child(4) .texto-paso { width: 16.5%; }
-    .serpiente { left: 41%; top: 91%; width: 7.5rem; }
-    .palmera { left: 6.8%; top: 77.5%; width: 4rem; }
-    .faro { left: 92%; top: 45%; width: 6rem; }
+    .rosa { left: 89.83%; top: 45.83%; width: clamp(8rem, 11vw, 10.5rem); }
   }
 </style>
