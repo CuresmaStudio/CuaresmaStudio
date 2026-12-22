@@ -1,5 +1,13 @@
 ---
-import { readFileSync } from 'node:fs';
+import { Image } from 'astro:assets';
+import astillero from '../assets/mapa/astillero.webp';
+import botella from '../assets/mapa/botella.webp';
+import cofre from '../assets/mapa/cofre.webp';
+import galeon from '../assets/mapa/galeon.webp';
+import papelVertical from '../assets/mapa/papel-vertical.webp';
+import papel from '../assets/mapa/papel.webp';
+import rosa from '../assets/mapa/rosa.webp';
+import sextante from '../assets/mapa/sextante.webp';
 import Marea from './Marea.astro';
 
 const pasos = [
@@ -8,11 +16,6 @@ const pasos = [
   { t: 'Construimos', p: 'Avanzamos por partes que puedes abrir y probar, para corregir a tiempo.' },
   { t: 'Seguimos a bordo', p: 'Lo ponemos en marcha contigo y lo ajustamos cuando tu negocio cambia.' },
 ];
-
-// El barco de la marca en construcción: casco y vela pequeña hechos, vela grande por hacer.
-const [casco, velaGrande, velaChica] = readFileSync('public/Barco Azul sin ola.svg', 'utf8')
-  .match(/ d="([^"]+)"/)![1]
-  .match(/M[^M]+/g)!;
 
 // El mapa se dibuja apaisado o vertical; ambos se estiran con su contenido.
 type P = [number, number];
@@ -24,51 +27,79 @@ function hoja(w: number, h: number, m: number, semilla: number) {
   const lados: [P, P][] = [[[m, m], [w - m, m]], [[w - m, m], [w - m, h - m]], [[w - m, h - m], [m, h - m]], [[m, h - m], [m, m]]];
   let k = semilla;
   const puntos = lados.flatMap(([a, b]) => {
-    const pasos = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 15);
+    const pasos = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 11);
     return Array.from({ length: pasos }, (_, i): P => {
       const t = i / pasos;
-      const r = () => (azar(++k) - 0.5) * 2.6 + Math.sin(k * 0.4) * 1.4;
+      const r = () => (azar(++k) - 0.5) * 4 + Math.sin(k * 0.37) * 2.2;
       return [n(a[0] + (b[0] - a[0]) * t + r()), n(a[1] + (b[1] - a[1]) * t + r())];
     });
   });
   return `M${puntos.join('L')}Z`;
 }
 
-/** Contorno cerrado y suave de una isla. */
-function costa([cx, cy]: P, rx: number, ry: number, semilla: number) {
-  const N = 9;
-  const q = Array.from({ length: N }, (_, i): P => {
-    const a = (i / N) * 2 * Math.PI;
-    const f = 0.84 + azar(semilla + i) * 0.32;
-    return [cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f];
-  });
-  const en = (i: number) => q[(i + N) % N];
-  return `M${en(0).map(n)}` + q.map((_, i) => {
-    const [a, b, c, d] = [en(i - 1), en(i), en(i + 1), en(i + 2)];
-    return `C${n(b[0] + (c[0] - a[0]) / 6)},${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (d[0] - b[0]) / 6)},${n(c[1] - (d[1] - b[1]) / 6)} ${n(c[0])},${n(c[1])}`;
-  }).join('') + 'Z';
-}
-
 const mapas = [
   {
-    clase: 'apaisado', w: 1200, h: 720, marco: 26, rosa: [1078, 330],
-    islas: [[142, 165, 78, 72], [288, 520, 84, 76], [690, 165, 80, 72], [816, 545, 84, 78], [520, 300, 24, 14], [92, 618, 22, 13]],
-    ruta: 'M140,238C130,330 70,400 110,440S165,425 218,478M352,488C450,440 415,345 500,350S560,250 622,212M735,228C800,300 640,340 680,405S750,430 778,470',
-    sondas: [[210, 350, 12], [470, 90, 18], [585, 385, 24], [950, 420, 31], [600, 655, 27], [400, 270, 9], [1090, 80, 42], [175, 650, 15], [860, 330, 22], [960, 660, 36]],
-    pliegues: 'M400,8V712M800,8V712M8,360H1192',
+    clase: 'apaisado', w: 1200, h: 720, marco: 30, rosa: [1064, 330], papel: papel.src,
+    tierras: [
+      [[1085, 0], [1104, 60], [1140, 105], [1128, 165], [1165, 205], [1200, 215]],
+      [[0, 290], [52, 312], [78, 372], [50, 428], [0, 446]],
+      [[470, 720], [540, 668], [615, 676], [668, 640], [715, 678], [760, 720]],
+    ],
+    islotes: [[520, 298, 26, 15], [345, 322, 15, 9], [885, 372, 20, 12]],
+    ruta: 'M140,226C142,325 90,390 125,440S165,455 200,492M368,494C450,440 415,345 500,350S575,310 640,238M735,240C800,315 640,340 680,400S760,410 792,452',
+    sondas: [[235, 330, 12], [470, 78, 18], [590, 392, 24], [965, 430, 31], [420, 262, 9], [1020, 78, 42], [205, 655, 15], [800, 300, 22], [930, 668, 36], [430, 640, 27]],
   },
   {
-    clase: 'vertical', w: 360, h: 1240, marco: 13, rosa: [297, 934],
-    islas: [[80, 155, 41, 56], [280, 465, 41, 56], [80, 775, 41, 56], [280, 1085, 41, 58], [306, 296, 15, 10], [52, 625, 14, 10]],
-    ruta: 'M80,226C78,300 150,270 190,305S282,330 280,390M280,538C280,610 210,580 170,615S80,640 80,700M80,848C80,920 150,890 190,925S282,950 280,1008',
-    sondas: [[250, 262, 12], [62, 322, 18], [306, 625, 24], [110, 590, 15], [60, 945, 31], [140, 965, 27], [70, 1205, 36], [225, 50, 9]],
-    pliegues: 'M180,5V1235M5,310H355M5,620H355M5,930H355',
+    clase: 'vertical', w: 360, h: 1240, marco: 14, rosa: [292, 930], papel: papelVertical.src,
+    tierras: [
+      [[360, 262], [330, 280], [318, 322], [338, 362], [360, 372]],
+      [[0, 575], [34, 592], [46, 632], [26, 668], [0, 676]],
+      [[80, 1240], [125, 1206], [195, 1214], [245, 1186], [292, 1210], [320, 1240]],
+    ],
+    islotes: [[118, 330, 13, 8], [215, 655, 10, 6]],
+    ruta: 'M80,194C74,290 150,270 190,305S282,330 280,392M280,538C280,610 210,580 170,615S80,640 80,716M80,834C78,915 150,890 190,925S282,950 280,1014',
+    sondas: [[250, 262, 12], [62, 322, 18], [110, 590, 15], [60, 945, 31], [140, 968, 27], [225, 50, 9], [285, 690, 24]],
   },
-];
+] satisfies { clase: string; w: number; h: number; marco: number; rosa: P; papel: string; tierras: P[][]; islotes: number[][]; ruta: string; sondas: number[][] }[];
 
-// Ocho puntas de la rosa: cada una con una cara llena y otra vacía, como en las cartas grabadas.
-const punta = (giro: number, largo: number, ancho: number) => ({ giro, llena: `M0,0L${ancho},${-ancho}L0,${-largo}Z`, vacia: `M0,0L${-ancho},${-ancho}L0,${-largo}Z` });
-const rosa = [...[45, 135, 225, 315].map((g) => punta(g, 33, 6)), ...[0, 90, 180, 270].map((g) => punta(g, 48, 8))];
+/** Quiebra una línea por mitades, hasta que parece una costa levantada a mano. */
+function quebrar(linea: P[], semilla: number, rugosidad = 0.2, vueltas = 4): P[] {
+  let k = semilla;
+  for (let v = 0; v < vueltas; v++) {
+    linea = linea.flatMap((a, i): P[] => {
+      const b = linea[i + 1];
+      if (!b) return [a];
+      const d = (azar(++k) - 0.5) * 2 * rugosidad;
+      return [a, [(a[0] + b[0]) / 2 - (b[1] - a[1]) * d, (a[1] + b[1]) / 2 + (b[0] - a[0]) * d]];
+    });
+  }
+  return linea.map(([x, y]): P => [n(x), n(y)]);
+}
+const trazo = (l: P[]) => `M${l.join('L')}`;
+const islote = ([x, y, rx, ry]: number[], s: number) => quebrar(Array.from({ length: 7 }, (_, i): P => {
+  const a = ((i % 6) / 6) * 2 * Math.PI;
+  const f = 0.75 + azar(s + (i % 6)) * 0.5;
+  return [x + Math.cos(a) * rx * f, y + Math.sin(a) * ry * f];
+}), s, 0.22, 3);
+
+/** Sombreado del agua junto a la costa: rayas horizontales, como en las cartas grabadas. */
+function rayado(costa: P[], semilla: number, largo: number) {
+  const cx = costa.reduce((t, q) => t + q[0], 0) / costa.length;
+  let d = '';
+  for (let i = 1; i < costa.length; i++) {
+    const [a, b] = [costa[i - 1], costa[i]];
+    const filas = Math.max(1, Math.round(Math.abs(b[1] - a[1]) / 2.6));
+    for (let f = 0; f < filas; f++) {
+      const t = f / filas;
+      const [x, y] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      d += `M${n(x)},${n(y)}h${n(Math.sign(x - cx) * largo * (0.45 + azar(semilla + i * 5 + f) * 0.55))}`;
+    }
+  }
+  return d;
+}
+
+const laminas = [botella, sextante, astillero, cofre];
+const romanos = ['I', 'II', 'III', 'IV'];
 ---
 <section class="rumbo" id="rumbo">
   <div class="ancho">
@@ -76,75 +107,45 @@ const rosa = [...[45, 135, 225, 315].map((g) => punta(g, 33, 6)), ...[0, 90, 180
     <p class="entrada">De la primera conversación a puerto, en cuatro etapas.</p>
     <div class="mapa">
       {mapas.map((m, k) => (
-        <svg class={`fondo ${m.clase}`} viewBox={`0 0 ${m.w} ${m.h}`} preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <mask id={`trazo-${k}`} maskUnits="userSpaceOnUse" x="0" y="0" width={m.w} height={m.h}><path class="avance" d={m.ruta} pathLength="1" /></mask>
-            <clipPath id={`marco-${k}`}><rect x={m.marco} y={m.marco} width={m.w - 2 * m.marco} height={m.h - 2 * m.marco} /></clipPath>
-          </defs>
-          <path d={hoja(m.w, m.h, 3, 3)} fill="#c9a86a" transform="translate(0 4)" />
-          <path d={hoja(m.w, m.h, 3, 3)} fill="#e6d9b4" />
-          <path d={hoja(m.w, m.h, 6, 40)} fill="#f6efdf" />
-          <path class="pliegues" d={m.pliegues} />
-          <path class="rumbos" clip-path={`url(#marco-${k})`} d={Array.from({ length: 16 }, (_, i) => {
-            const a = (i * Math.PI) / 8;
-            return `M${m.rosa}l${n(Math.cos(a) * 1500)},${n(Math.sin(a) * 1500)}`;
-          }).join('')} />
-          {[0, 5].map((d) => <path class="marco" d={`M${m.marco - d},${m.marco - d}H${m.w - m.marco + d}V${m.h - m.marco + d}H${m.marco - d}Z`} />)}
-          <path class="marco graduado" d={`M${m.marco - 2.5},${m.marco - 2.5}H${m.w - m.marco + 2.5}V${m.h - m.marco + 2.5}H${m.marco - 2.5}Z`} />
-          {m.islas.map(([x, y, rx, ry], i) => (
-            <g>
-              {[1.36, 1.24, 1.13].map((f, j) => <path class="orilla" d={costa([x, y], rx * f, ry * f, i * 7)} opacity={0.25 + j * 0.2} />)}
-              <path class="tierra" d={costa([x, y], rx, ry, i * 7)} />
-              {[0.8, 0.58].map((f) => <path class="cota" d={costa([x, y], rx * f, ry * f, i * 7)} />)}
+        <Fragment>
+          <svg class={`fondo hoja ${m.clase}`} viewBox={`0 0 ${m.w} ${m.h}`} preserveAspectRatio="none" aria-hidden="true">
+            <clipPath id={`hoja-${k}`}><path d={hoja(m.w, m.h, 5, 3)} /></clipPath>
+            <g clip-path={`url(#hoja-${k})`}>
+              <image href={m.papel} width={m.w} height={m.h} preserveAspectRatio="none" />
+              <path class="canto ancho-canto" d={hoja(m.w, m.h, 5, 3)} /><path class="canto" d={hoja(m.w, m.h, 5, 3)} />
             </g>
-          ))}
-          {m.sondas.map(([x, y, v]) => <text class="sonda" x={x} y={y}>{v}</text>)}
-          <path class="ruta" d={m.ruta} mask={`url(#trazo-${k})`} />
-        </svg>
+          </svg>
+          <svg class={`fondo ${m.clase}`} viewBox={`0 0 ${m.w} ${m.h}`} preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <mask id={`trazo-${k}`} maskUnits="userSpaceOnUse" x="0" y="0" width={m.w} height={m.h}><path class="avance" d={m.ruta} pathLength="1" /></mask>
+              <clipPath id={`marco-${k}`}><rect x={m.marco} y={m.marco} width={m.w - 2 * m.marco} height={m.h - 2 * m.marco} /></clipPath>
+            </defs>
+            <g clip-path={`url(#marco-${k})`}>
+              <path class="rumbos" d={Array.from({ length: 32 }, (_, i) => {
+                const a = (i * Math.PI) / 16;
+                return `M${m.rosa}l${n(Math.cos(a) * 1500)},${n(Math.sin(a) * 1500)}`;
+              }).join('')} />
+              {[...m.tierras.map((t, i) => ({ c: quebrar(t, i * 31 + 5), l: m.w > 500 ? 17 : 10 })), ...m.islotes.map((t, i) => ({ c: islote(t, i * 17 + 2), l: 8 }))].map(({ c, l }, i) => (
+                <Fragment><path class="rayado" d={rayado(c, i * 13, l)} /><path class="tierra" d={trazo(c)} /></Fragment>
+              ))}
+            </g>
+            {[0, 6].map((d) => <path class="marco" d={`M${m.marco - d},${m.marco - d}H${m.w - m.marco + d}V${m.h - m.marco + d}H${m.marco - d}Z`} />)}
+            <path class="marco graduado" d={`M${m.marco - 3},${m.marco - 3}H${m.w - m.marco + 3}V${m.h - m.marco + 3}H${m.marco - 3}Z`} />
+            {m.sondas.map(([x, y, v]) => <text class="sonda" x={x} y={y}>{v}</text>)}
+            <path class="ruta" d={m.ruta} mask={`url(#trazo-${k})`} />
+          </svg>
+        </Fragment>
       ))}
-      <svg class="rosa" viewBox="-64 -72 128 136" aria-hidden="true">
-        <circle r="40" /><circle r="37" /><circle r="14" />
-        {rosa.map((r) => <g transform={`rotate(${r.giro})`}><path d={r.vacia} class="vacia" /><path d={r.llena} class="llena" /></g>)}
-        <text y="-54">N</text>
-      </svg>
+      <Image class="lamina rosa" src={rosa} alt="" />
+      <Image class="lamina galeon" src={galeon} alt="" />
       <ol>
       {pasos.map((s, i) => (
         <li>
           <div class="escena-paso" aria-hidden="true">
-            <svg class="objeto" viewBox="0 0 120 120">
-              {i === 0 && (
-                <g transform="rotate(24 60 62)">
-                  <path d="M54 8h12v13H54z" class="acento" />
-                  <path d="M52 20h16v18c0 9 13 11 13 25v40a8 8 0 0 1-8 8H47a8 8 0 0 1-8-8V63c0-14 13-16 13-25z" class="papel" />
-                  <path d="M50 26h20M49 62h22v36H49zM54 71h12M54 79h12M54 87h7M75 64v36" />
-                </g>
-              )}
-              {i === 1 && (
-                <g>
-                  <path d="M56 26 32 104l-3 10 8-7 27-76z" class="papel" /><path d="M64 26l24 78 3 10-8-7-27-76z" class="papel" />
-                  <path d="M43 78q17 9 34 0" /><path d="M56 6h8v12h-8z" class="acento" />
-                  <circle cx="60" cy="26" r="9" class="papel" /><circle cx="60" cy="26" r="2.5" class="lleno" />
-                  <path d="M20 114q40-14 80 0" stroke-dasharray="3 5" />
-                </g>
-              )}
-              {i === 2 && (
-                <g transform="translate(6 6) scale(.84) translate(-1366 -998)">
-                  <path d={casco} class="lleno" /><path d={velaChica} class="papel" />
-                  <path d={velaGrande} class="papel" stroke-dasharray="6 6" />
-                </g>
-              )}
-              {i === 3 && (
-                <g>
-                  <path d="M20 54V44q0-18 18-18h44q18 0 18 18v10z" class="papel" />
-                  <path d="M20 54h80v42H20z" class="papel" />
-                  <path d="M34 26.5V96M86 26.5V96M41 26V96M79 26V96M20 68h14M20 82h14M86 68h14M86 82h14M41 75h38" />
-                  <path d="M53 49h14v16H53z" class="acento" /><path d="M60 55v4" stroke="#f6efdf" />
-                </g>
-              )}
-            </svg>
+            <Image src={laminas[i]} alt="" />
           </div>
           <div class="texto-paso">
-            <h3><span class="numero">{i + 1}</span>{s.t}</h3>
+            <h3><span class="numero">{romanos[i]}</span>{s.t}</h3>
             <p>{s.p}</p>
           </div>
         </li>
@@ -160,19 +161,20 @@ const rosa = [...[45, 135, 225, 315].map((g) => punta(g, 33, 6)), ...[0, 90, 180
   .ancho { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(3rem, 5vw, 5rem); }
   .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
 
-  .mapa { position: relative; margin-top: clamp(2rem, 3.5vw, 3.5rem); view-timeline: --mapa block; }
+  .mapa { --tinta: #2b1c12; position: relative; margin-top: clamp(2rem, 3.5vw, 3.5rem); view-timeline: --mapa block; }
   .fondo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .fondo path { vector-effect: non-scaling-stroke; }
   .fondo :is(path, rect) { stroke-linejoin: round; }
-  .pliegues { fill: none; stroke: #e9dfc6; stroke-width: 2; }
-  .rumbos { fill: none; stroke: var(--abismo); stroke-width: 1; opacity: 0.09; }
-  .marco { fill: none; stroke: var(--abismo); stroke-width: 1; }
-  .fondo .graduado { stroke-width: 4; stroke-dasharray: 34 34; stroke-linejoin: miter; }
-  .orilla { fill: none; stroke: #3a7fa5; stroke-width: 1; }
-  .tierra { fill: #eadfbf; stroke: var(--abismo); stroke-width: 1.5; }
-  .cota { fill: none; stroke: #b99a5b; stroke-width: 1; }
-  .sonda { fill: var(--marino); opacity: 0.45; font: italic 500 12px var(--font-sans); }
-  .ruta { fill: none; stroke: #b03a00; stroke-width: 2.5; stroke-dasharray: 9 7; }
+  .hoja { filter: drop-shadow(0 10px 14px rgb(70 30 0 / 0.38)); }
+  .canto { fill: none; stroke: #5d3410; stroke-width: 5; opacity: 0.4; }
+  .ancho-canto { stroke-width: 18; opacity: 0.12; }
+  .rumbos { fill: none; stroke: var(--tinta); stroke-width: 0.8; opacity: 0.13; }
+  .marco { fill: none; stroke: var(--tinta); stroke-width: 1; }
+  .fondo .graduado { stroke-width: 4.5; stroke-dasharray: 34 34; stroke-linejoin: miter; }
+  .tierra { fill: rgb(140 88 30 / 0.17); stroke: var(--tinta); stroke-width: 1.3; }
+  .rayado { fill: none; stroke: var(--tinta); stroke-width: 0.7; opacity: 0.6; }
+  .sonda { fill: var(--tinta); opacity: 0.55; font: italic 13px Georgia, "Times New Roman", serif; }
+  .ruta { fill: none; stroke: #9c2f06; stroke-width: 2.4; stroke-dasharray: 9 7; }
   /* Descubre la ruta al ritmo del scroll. Sin soporte o con movimiento reducido, se ve entera. */
   .fondo .avance { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1; vector-effect: none; }
   @supports (animation-timeline: view()) {
@@ -180,19 +182,14 @@ const rosa = [...[45, 135, 225, 315].map((g) => punta(g, 33, 6)), ...[0, 90, 180
   }
   @keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-  .rosa { position: absolute; translate: -50% -50%; fill: none; stroke: var(--abismo); stroke-width: 1; stroke-linejoin: round; }
-  .rosa .llena { fill: var(--abismo); }
-  .rosa .vacia { fill: #f6efdf; }
-  .rosa text { fill: var(--abismo); stroke: none; font: 16px var(--font-bushi); text-anchor: middle; }
-
-  .objeto { display: block; width: 100%; overflow: visible; fill: none; stroke: var(--abismo); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-  .papel { fill: #f6efdf; }
-  .acento { fill: #b03a00; }
-  .lleno { fill: var(--abismo); }
+  .lamina { position: absolute; translate: -50% -50%; height: auto; }
+  .rosa { translate: -50% -56%; } /* su centro queda bajo la flor de lis */
+  .galeon { opacity: 0.85; }
+  .escena-paso img { display: block; width: 100%; height: auto; }
 
   ol { position: relative; }
   h3 { font: 1.65rem/1.1 var(--font-bushi); }
-  .numero { margin-right: 0.4em; font-family: var(--font-veneer); font-size: 1.2em; color: #b03a00; }
+  .numero { margin-right: 0.4em; color: #9c2f06; }
   .texto-paso p { margin-top: 0.6rem; font-size: 1.0625rem; line-height: 1.5; }
 
   @media (max-width: 67.9rem) {
@@ -200,27 +197,32 @@ const rosa = [...[45, 135, 225, 315].map((g) => punta(g, 33, 6)), ...[0, 90, 180
     .apaisado { display: none; }
     ol { display: grid; grid-auto-rows: 1fr; }
     /* Cada etapa ocupa un cuarto de la hoja, igual que en el dibujo. */
-    li { display: grid; grid-template-columns: 36% 1fr; column-gap: 7%; align-items: center; min-height: 19.4rem; padding-inline: 4% 7%; }
-    li:nth-child(even) { grid-template-columns: 1fr 36%; padding-inline: 8% 4%; }
+    li { display: grid; grid-template-columns: 36% 1fr; column-gap: 7%; align-items: center; min-height: 19.4rem; padding-inline: 6% 7%; }
+    li:nth-child(even) { grid-template-columns: 1fr 36%; padding-inline: 8% 6%; }
     li:nth-child(even) .escena-paso { order: 1; }
-    .escena-paso { width: min(4rem, 80%); margin-inline: auto; }
+    .escena-paso { width: 90%; margin-inline: auto; }
+    li:nth-child(2) .escena-paso { width: 84%; }
     h3 { font-size: 1.4rem; }
     .numero { display: block; line-height: 1; }
     .texto-paso p { font-size: 1rem; line-height: 1.45; }
-    .rosa { left: 82.5%; top: 75.3%; width: 4.6rem; }
+    .rosa { left: 81.1%; top: 75%; width: 5.4rem; }
+    .galeon { left: 80%; top: 50.6%; width: 5.4rem; }
     .fondo .avance { animation-range: entry-crossing calc(0% + 25vh) entry-crossing calc(100% + 25vh); }
   }
   @media (min-width: 68rem) {
     .vertical { display: none; }
     ol { height: clamp(44rem, 54vw, 48rem); }
-    .escena-paso { position: absolute; left: var(--x); top: var(--y); width: clamp(5.6rem, 7.2vw, 7rem); translate: -50% -50%; }
+    .escena-paso { position: absolute; left: var(--x); top: var(--y); width: clamp(10rem, 14vw, 12.8rem); translate: -50% -50%; }
     .texto-paso { position: absolute; left: calc(var(--x) + 12%); top: var(--y); width: 21.5%; translate: 0 -50%; }
     li:nth-child(1) { --x: 11.8%; --y: 22%; }
     li:nth-child(2) { --x: 24%; --y: 72%; }
     li:nth-child(3) { --x: 57.5%; --y: 22%; }
     li:nth-child(4) { --x: 68%; --y: 76%; }
+    li:nth-child(2) .escena-paso { width: clamp(8rem, 11vw, 10rem); }
+    li:nth-child(4) .escena-paso { width: clamp(8.6rem, 12vw, 11rem); }
     li:nth-child(2) .texto-paso { width: 19.5%; }
     li:nth-child(4) .texto-paso { width: 16.5%; }
-    .rosa { left: 89.83%; top: 45.83%; width: clamp(8rem, 11vw, 10.5rem); }
+    .rosa { left: 88.67%; top: 45.83%; width: clamp(10rem, 14vw, 13rem); }
+    .galeon { left: 9.5%; top: 83%; width: clamp(7rem, 10vw, 9.5rem); }
   }
 </style>
