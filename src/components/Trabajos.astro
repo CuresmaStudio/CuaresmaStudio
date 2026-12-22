@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+import Marea from './Marea.astro';
+import Postal from './Postal.astro';
+
+const postales = (await getCollection('postals')).sort((a, b) => a.data.order - b.data.order);
+---
+<section class="trabajos" id="trabajos">
+  <div class="ancho">
+    <h2 class="titulo">Postales de viaje</h2>
+    <p class="entrada">Algunos proyectos en los que hemos navegado. Dales la vuelta.</p>
+    <div class="mesa">
+      {postales.map((p) => <Postal id={p.id} {...p.data} message={p.body} />)}
+    </div>
+  </div>
+  <Marea tonos={['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973']} />
+</section>
+
+<style>
+  .trabajos { background: var(--papel); }
+  .ancho { padding-block: clamp(3rem, 6vw, 5rem); }
+  .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
+  .mesa { display: grid; gap: 2.5rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  @media (min-width: 62rem) {
+    .mesa { grid-template-columns: 1.45fr 1fr; gap: 3.5rem; align-items: center; }
+    .mesa > :global(:nth-child(odd)) { rotate: -1.5deg; }
+    .mesa > :global(:nth-child(even)) { rotate: 2deg; translate: 0 2.5rem; }
+  }
+</style>

@@ -1,49 +1,39 @@
 ---
+import '@fontsource-variable/figtree';
 import '../styles/global.css';
-const pageTitle = "Cuaresma Studio";
+import bushi from '../fonts/bushi.woff2?url';
+import { sitio } from '../data/sitio';
+import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
-import MainBackground from "../components/react/MainBackground";
-import SeaSky from "../components/react/Gaviotas";
-import Nube from "../components/react/Nube";
 
-
+const { title = `${sitio.nombre} · Software a medida y automatizaciones` } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<html lang="en">
-<head>
+<!doctype html>
+<html lang="es">
+  <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle}</title>
-</head>
-<body class="min-h-screen bg-[#e5d595] ">
-<header class="fixed min-w-screen z-50" >
-    <Navbar/>
-</header>
-<div class="fixed inset-0 z-40 pointer-events-none">
-    <MainBackground client:load/>
-</div>
-
-<div class="fixed w-screen h-screen  inset-0 -z-40  ">
-    <div class="absolute top-10 -right-60">
-        <Nube/>
-    </div>
-
-</div>
-
-<div class="fixed inset-0 -z-10 top-20 right-0 ">
-    <SeaSky client:load/>
-</div>
-
-
-<main class="px-2 flex flex-col items-center" >
-    <slot />
-</main>
-
-
-
-
-
-
-</body>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={sitio.descripcion} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={sitio.descripcion} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#e5d595" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preload" href={bushi} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="saltar" href="#servicios">Saltar al contenido</a>
+    <Navbar />
+    <main><slot /></main>
+    <Footer />
+    <script>
+      // Solo se animan las ondas que están a la vista.
+      const vista = new IntersectionObserver((entradas) => {
+        for (const e of entradas) e.target.classList.toggle('en-pausa', !e.isIntersecting);
+      });
+      document.querySelectorAll('main > section, .marea').forEach((s) => vista.observe(s));
+    </script>
+  </body>
 </html>

@@ -1,43 +1,168 @@
 ---
+import { Image } from 'astro:assets';
+import web from '../assets/sellos/desarrollo-web.webp';
+import auto from '../assets/sellos/automatizaciones.webp';
+import diseno from '../assets/sellos/diseno-grafico.webp';
+import otros from '../assets/sellos/otros-servicios.webp';
+import Boton from './Boton.astro';
+import Marea from './Marea.astro';
+import Ondas from './Ondas.astro';
+
+// tonos: de la onda más grande a la más pequeña; cuatro pasos del color de cada sello.
+const servicios = [
+  {
+    id: 'web', nombre: 'Desarrollo web', sello: web, ancho: 1, giro: -3,
+    fondo: '#0f2a6b', tonos: ['#1a3a86', '#2a4fa3', '#446bbf', '#6f92d6'],
+    titulo: 'Software a medida, desde la primera línea',
+    texto: 'Webs, tiendas y aplicaciones internas construidas alrededor de tu proceso, sin obligarte a adaptarte a una plantilla.',
+    lista: ['Sitios web y tiendas en línea', 'Aplicaciones y paneles de gestión', 'Integración con los sistemas que ya usas'],
+  },
+  {
+    id: 'auto', nombre: 'Automatizaciones', sello: auto, ancho: 1.12, giro: 2,
+    fondo: '#17595b', tonos: ['#216b6d', '#328385', '#56a09f', '#86bfbb'],
+    titulo: 'Que lo repetitivo navegue solo',
+    texto: 'Conectamos tus herramientas para que los datos pasen de una a otra sin copiar y pegar. Con IA cuando aporta, y sin ella cuando sobra.',
+    lista: ['Flujos entre tus aplicaciones', 'Reportes y avisos automáticos', 'Asistentes para atención y ventas'],
+  },
+  {
+    id: 'diseno', nombre: 'Diseño gráfico', sello: diseno, ancho: 1.12, giro: -2,
+    fondo: '#6e0718', tonos: ['#851426', '#a02c3b', '#bd5058', '#d98482'],
+    titulo: 'Una imagen que se reconoce de lejos',
+    texto: 'Damos forma a tu marca y a todo lo que la acompaña, para que se vea igual de bien en una pantalla que en un cartel.',
+    lista: ['Identidad visual y logotipos', 'Diseño de interfaces', 'Piezas para redes e impresión'],
+  },
+  {
+    id: 'otros', nombre: 'Otros servicios', sello: otros, ancho: 1.36, giro: 3,
+    fondo: '#430a40', tonos: ['#581855', '#74316f', '#955590', '#b985b3'],
+    titulo: '¿Tu proyecto no cabe en un sello?',
+    texto: 'Cuéntanoslo igual. Si podemos ayudarte, te decimos cómo; y si no es lo nuestro, también te lo decimos.',
+    lista: ['Consultoría técnica', 'Mantenimiento de sistemas existentes', 'Datos y visualización'],
+  },
+];
 ---
-<section class="min-h-screen flex flex-col justify-center items-center ">
-    <h2 class="text-8xl font-veneer font-thin text-blue-950">
-         Servicios
-    </h2>
-        <div class="flex flex-col">
-            <details class="m-3" >
-                <summary class="marker:content-none text-4xl p-4">
-                    Desarrollo Web
-                </summary>
-                <p>La web de tu mamita rica</p>
-            </details>
+<section class="servicios" id="servicios">
+  <div class="ancho">
+    <h2 class="titulo">Servicios</h2>
+    <p class="entrada">Cada sello es un destino. Elige uno para ver qué lleva dentro.</p>
 
-            <details class="m-3" >
-                <summary class="marker:content-none text-4xl p-4">
-                    Diseño Gráfico
-                </summary>
-                <p>Los dinbujitoss de palito</p>
-            </details>
+    <div class="sellos" role="tablist" aria-label="Servicios">
+      {servicios.map((s, i) => (
+        <button
+          role="tab" type="button" id={`sello-${s.id}`} aria-controls={`panel-${s.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+          style={`--ancho:${s.ancho};--giro:${s.giro}deg`}
+        >
+          <Image src={s.sello} alt={s.nombre} loading="lazy" />
+        </button>
+      ))}
+    </div>
 
-            <details class="m-3" >
-                <summary class="marker:content-none text-4xl p-4">
-                    Automatizaciones
-                </summary>
-                <p>No todo es IA</p>
-            </details>
-
-            <details class="m-3" >
-                <summary class="marker:content-none cursor-pointer text-4xl p-4 flex  mb-10">
-
-                    <p> Otros Servicios</p>
-
-                </summary>
-                <p>No incluye sexo</p>
-            </details>
-
-
+    <div class="paneles">
+      {servicios.map((s, i) => (
+        <div
+          class:list={['panel', { activo: i === 0 }]} role="tabpanel" id={`panel-${s.id}`}
+          aria-labelledby={`sello-${s.id}`} style={`background:${s.fondo}`}
+        >
+          <Ondas familia="sol" tonos={s.tonos} />
+          <div class="detalle">
+            <h3>{s.titulo}</h3>
+            <p>{s.texto}</p>
+            <ul>{s.lista.map((l) => <li>{l}</li>)}</ul>
+          </div>
+          <Boton href="#contacto" tonos={[...s.tonos.slice(0, 4), '#f9f2e9']} class="pedir">Lo quiero</Boton>
         </div>
-
-
-
+      ))}
+    </div>
+  </div>
+  <Marea tonos={['#f0e7c3', '#e5d595', '#e4a760', '#eb9430']} />
 </section>
+
+<script>
+  const sellos = [...document.querySelectorAll<HTMLButtonElement>('.sellos [role=tab]')];
+  const elegir = (sello: HTMLButtonElement) => {
+    for (const s of sellos) {
+      const si = s === sello;
+      s.setAttribute('aria-selected', String(si));
+      s.tabIndex = si ? 0 : -1;
+      document.getElementById(s.getAttribute('aria-controls')!)!.classList.toggle('activo', si);
+    }
+  };
+  sellos.forEach((s, i) => {
+    s.addEventListener('click', () => {
+      elegir(s);
+      const paneles = document.querySelector('.paneles')!;
+      if (paneles.getBoundingClientRect().top > innerHeight * 0.6) {
+        const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        paneles.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+      }
+    });
+    s.addEventListener('keydown', (e) => {
+      const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!paso) return;
+      e.preventDefault();
+      const otro = sellos[(i + paso + sellos.length) % sellos.length];
+      elegir(otro);
+      otro.focus();
+    });
+  });
+</script>
+
+<style>
+  .servicios { background: var(--papel); }
+  .ancho { padding-block: clamp(3rem, 6vw, 5rem); }
+  .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
+
+  .sellos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 2.5rem);
+    margin: clamp(2rem, 4vw, 3.5rem) 0 clamp(2rem, 3.5vw, 3rem);
+  }
+  .sellos button {
+    flex: var(--ancho) 1 0;
+    min-width: 0;
+    cursor: pointer;
+    rotate: var(--giro);
+    transition: rotate 0.35s, scale 0.35s, translate 0.35s;
+    transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .sellos img { width: 100%; height: auto; }
+  .sellos button:hover { rotate: 0deg; scale: 1.04; }
+  .sellos button[aria-selected='true'] { rotate: 0deg; scale: 1.08; translate: 0 0.5rem; }
+
+  .paneles { display: grid; }
+  .panel {
+    grid-area: 1 / 1;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-height: 27rem;
+    padding: clamp(1.75rem, 5vw, 4.5rem);
+    border-radius: 2.5rem 1.5rem 3rem 1.75rem;
+    color: var(--papel);
+    clip-path: circle(0% at 50% 0%);
+    visibility: hidden;
+    transition: clip-path 0.4s, visibility 0s 0.6s;
+  }
+  .panel.activo {
+    z-index: 1;
+    clip-path: circle(150% at 50% 0%);
+    visibility: visible;
+    transition: clip-path 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+  .panel > :global(.ondas) { position: absolute; right: -9%; top: -12%; width: 48%; min-width: 24rem; }
+  .detalle { position: relative; max-width: 35rem; }
+  h3 { font: clamp(1.8rem, 3.3vw, 3.1rem)/1.12 var(--font-bushi); text-wrap: balance; }
+  .detalle p { margin: 1.25rem 0 1.5rem; font-size: 1.125rem; line-height: 1.6; }
+  li { padding: 0.55rem 0; font-weight: 600; border-top: 1px solid rgb(249 242 233 / 0.28); }
+  .panel :global(.pedir) { position: absolute; right: 12%; top: 50%; translate: 0 -50%; }
+
+  @media (max-width: 47.9rem) {
+    .sellos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
+    .panel { align-items: start; padding-bottom: 15rem; }
+    .panel > :global(.ondas) { top: auto; bottom: -15rem; right: -6rem; }
+    .panel :global(.pedir) { top: auto; bottom: 1.25rem; right: 1.25rem; translate: none; }
+  }
+</style>

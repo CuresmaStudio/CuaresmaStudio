@@ -1,0 +1,91 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * Los recursos "Oceano 1..8", "sol 1..4", "Nube 1..4" y "botón 1..5" de public/ son capas de un
+ * mismo dibujo exportadas por separado. Aquí se leen y se devuelven a sus coordenadas originales
+ * para volver a apilarlas en un solo SVG.
+ */
+export type Familia = 'Oceano' | 'sol' | 'Nube' | 'botón';
+type Punto = [number, number];
+type Capa = { d: string; color: string; puntos: Punto[]; caja: [number, number, number, number] };
+
+const carpeta = join(process.cwd(), 'public');
+const r = (n: number) => Math.round(n * 10) / 10;
+
+function leer(archivo: string): Capa {
+  const svg = readFileSync(join(carpeta, archivo), 'utf8');
+  const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)!.map(Number);
+  const [fuera, dentro] = [...svg.matchAll(/matrix\(([^)]+)\)/g)].map((m) => m[1].split(',').map(Number));
+  const [a, b, c, d, e, f] = dentro;
+  const puntos: Punto[] = [];
+  const trazo = svg.match(/ d="([^"]+)"/)![1].replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => {
+    const p: Punto = [a * +x + c * +y + e, b * +x + d * +y + f];
+    puntos.push(p);
+    return `${r(p[0])},${r(p[1])} `;
+  });
+  return {
+    d: trazo.trim(),
+    color: svg.match(/fill:(rgb\([^)]+\))/)![1],
+    puntos,
+    caja: [-fuera[4], -fuera[5], w, h],
+  };
+}
+
+const cache = new Map<Familia, ReturnType<typeof apilar>>();
+
+function apilar(familia: Familia) {
+  const capas = readdirSync(carpeta)
+    .filter((n) => n.normalize('NFC').startsWith(`${familia} `) && n.endsWith('.svg'))
+    .sort((x, y) => y.localeCompare(x, 'es', { numeric: true }))
+    .map(leer); // de la más grande a la más pequeña
+  const x0 = Math.min(...capas.map((c) => c.caja[0]));
+  const y0 = Math.min(...capas.map((c) => c.caja[1]));
+  const x1 = Math.max(...capas.map((c) => c.caja[0] + c.caja[2]));
+  const y1 = Math.max(...capas.map((c) => c.caja[1] + c.caja[3]));
+  return { capas, viewBox: [x0, y0, x1 - x0, y1 - y0].map(r).join(' ') };
+}
+
+export function ondas(familia: Familia) {
+  if (!cache.has(familia)) cache.set(familia, apilar(familia));
+  return cache.get(familia)!;
+}
+
+/** Cresta de la capa más grande: la polilínea por la que navega el barco, de izquierda a derecha. */
+export function cresta(familia: Familia): Punto[] {
+  const p = ondas(familia).capas[0].puntos;
+  const contorno: Punto[] = [];
+  for (let i = 0; i + 3 < p.length; i += 3) {
+    for (let t = 0; t < 1; t += 0.05) {
+      const u = 1 - t;
+      const eje = (k: 0 | 1) =>
+        u ** 3 * p[i][k] + 3 * u * u * t * p[i + 1][k] + 3 * u * t * t * p[i + 2][k] + t ** 3 * p[i + 3][k];
+      contorno.push([r(eje(0)), r(eje(1))]);
+    }
+  }
+  const izquierda = contorno.reduce((m, q, i) => (q[0] < contorno[m][0] ? i : m), 0);
+  const girado = [...contorno.slice(izquierda), ...contorno.slice(0, izquierda)];
+  const derecha = girado.reduce((m, q, i) => (q[0] > girado[m][0] ? i : m), 0);
+  const [ida, vuelta] = [girado.slice(0, derecha + 1), [...girado.slice(derecha), girado[0]].reverse()];
+  const alto = (l: Punto[]) => l.reduce((s, q) => s + q[1], 0) / l.length;
+  const arriba = alto(ida) < alto(vuelta) ? ida : vuelta;
+  // Solo el tramo navegable: sin las caídas de los extremos.
+  const [min, ancho] = [arriba[0][0], arriba[arriba.length - 1][0] - arriba[0][0]];
+  const tramo = arriba.filter((q) => q[0] > min + ancho * 0.36 && q[0] < min + ancho * 0.88);
+  return Array.from({ length: 41 }, (_, i) => tramo[Math.round((i / 40) * (tramo.length - 1))]);
+}
+
+/** Banda ondulada que se repite cada 1440 unidades, para desplazarla sin costuras. */
+export function banda(i: number, base: number, alto: number) {
+  const k = (2 * Math.PI) / 1440;
+  const [a1, a2, f1, f2] = [15 + (i % 3) * 5, 5 + (i % 2) * 5, i * 1.15, i * 2.3];
+  const y = (x: number) => base + a1 * Math.sin(k * x + f1) + a2 * Math.sin(2 * k * x + f2);
+  const m = (x: number) => a1 * k * Math.cos(k * x + f1) + 2 * a2 * k * Math.cos(2 * k * x + f2);
+  const paso = 180;
+  let d = `M0,${r(y(0))}`;
+  for (let x = 0; x < 2880; x += paso) {
+    const s = x + paso;
+    d += `C${x + 60},${r(y(x) + m(x) * 60)} ${s - 60},${r(y(s) - m(s) * 60)} ${s},${r(y(s))}`;
+  }
+  return `${d}V${alto}H0Z`;
+}

@@ -1,9 +1,9 @@
 ---
-title: "Sitio Oficial Tropicana"
+title: "Sitio oficial de Tropicana"
 backtitle: "Tropicana"
-image: "/tropicana.png"
-stamp: "CUBA"
-link: "https://tropicana.com"
+image: "../../assets/tropicana.webp"
+stamp: "Cuba"
+order: 1
 ---
 
-"Un mensaje especial desde el club Tropicana, directo a tu pantalla."
+Un mensaje especial desde el club Tropicana, directo a tu pantalla.

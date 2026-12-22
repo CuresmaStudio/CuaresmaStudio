@@ -1,0 +1,87 @@
+---
+import { sitio } from '../data/sitio';
+import Boton from './Boton.astro';
+import Ondas from './Ondas.astro';
+
+const opciones = ['Desarrollo web', 'Automatizaciones', 'Diseño gráfico', 'Otra cosa'];
+---
+<section class="contacto" id="contacto">
+  <Ondas familia="Oceano" class="fondo" />
+  <div class="ancho">
+    <div>
+      <h2 class="titulo">¿Hacia dónde quieres navegar?</h2>
+      <p class="entrada">Cuéntanos qué necesitas. No hace falta que tengas claro el cómo, para eso estamos.</p>
+    </div>
+    <form id="formulario" data-email={sitio.email}>
+      <fieldset>
+        <legend>¿Qué necesitas?</legend>
+        <div class="opciones">
+          {opciones.map((o, i) => (
+            <label><input type="radio" name="servicio" value={o} checked={i === 0} /><span>{o}</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <label class="campo">Tu nombre<input name="nombre" autocomplete="name" required /></label>
+      <label class="campo">Tu proyecto<textarea name="mensaje" rows="4" required></textarea></label>
+      <div class="enviar">
+        <p>Al enviar se abre tu correo con el mensaje ya escrito.</p>
+        <Boton type="submit" tonos={['#e05311', '#e18011', '#eb9430', '#e4a760', '#f0e7c3']}>Enviar</Boton>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>('#formulario')!;
+  formulario.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(formulario);
+    const asunto = encodeURIComponent(`${d.get('servicio')}: proyecto de ${d.get('nombre')}`);
+    const cuerpo = encodeURIComponent(`${d.get('mensaje')}\n\n${d.get('nombre')}`);
+    location.href = `mailto:${formulario.dataset.email}?subject=${asunto}&body=${cuerpo}`;
+  });
+</script>
+
+<style>
+  .contacto { position: relative; overflow: hidden; background: #1f2973; color: var(--papel); }
+  .contacto > :global(.fondo) { position: absolute; left: -12%; top: 66%; width: 60%; }
+  .ancho { position: relative; display: grid; gap: 2.5rem; padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 9vw, 9rem); }
+  .entrada { max-width: 27rem; margin-top: 1.5rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.55; }
+
+  form { display: grid; gap: 1.6rem; }
+  legend, .campo { font-weight: 650; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+  .opciones input { position: absolute; opacity: 0; }
+  .opciones span {
+    display: block;
+    padding: 0.65rem 1.1rem;
+    border: 1.5px solid #76b4d2;
+    border-radius: 1.4rem 1.1rem 1.5rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .opciones span:hover { background: #303fad; }
+  .opciones :checked + span { background: #f0e7c3; border-color: #f0e7c3; color: var(--abismo); }
+  .opciones :focus-visible + span { outline: 3px solid #eb9430; outline-offset: 3px; }
+  .campo { display: grid; gap: 0.6rem; }
+  .campo input, .campo textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 1rem 0.8rem 1.1rem 0.75rem;
+    background: var(--papel);
+    color: var(--abismo);
+    font-weight: 450;
+    resize: vertical;
+  }
+  .enviar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .enviar p { max-width: 16rem; font-size: 0.95rem; line-height: 1.5; }
+
+  @media (min-width: 62rem) {
+    .ancho { grid-template-columns: 1.1fr 1fr; gap: 5rem; }
+  }
+  @media (max-width: 61.9rem) {
+    .contacto { padding-bottom: 38vw; }
+    .contacto > :global(.fondo) { top: auto; bottom: -88vw; left: -10%; width: 110%; }
+    .ancho { padding-bottom: 3rem; }
+  }
+</style>

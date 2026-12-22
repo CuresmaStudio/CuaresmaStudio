@@ -1,239 +1,108 @@
 ---
-import PostalButton from "./PostalButton.astro"
-const { id,title,backtitle, image, stamp, message, link, footer } = Astro.props;
+import { Image } from 'astro:assets';
+import Ondas from './Ondas.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  backtitle: string;
+  image?: ImageMetadata;
+  stamp: string;
+  message?: string;
+  link?: string;
+  footer: string;
+}
+const { id, title, backtitle, image, stamp, message, link, footer } = Astro.props;
+const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Completo.svg`;
 ---
-
-<div
-        class="postal-container w-[90vw] h-[50vw] m-[4vw] cursor-pointer perspective-1000 z-10 relative"
-        id={`postal-card-${id}`}
-        data-id={id}
->
-    <div class="postal-inner w-full h-full preserve-3d relative">
-
-        <!-- Frente -->
-        <div class="postal-front w-full h-full absolute backface-hidden bg-amber-50 flex flex-col pt-2 px-2 pb-1 shadow-lg">
-            <div class="w-full flex-1 min-h-0">
-                <img src={image} alt={title} class="w-full h-full object-cover" />
-            </div>
-            <h3 class="mt-1 text-center text-xs font-medium leading-none text-slate-800">{title}</h3>
-            <div class="absolute bottom-0 right-3">
-                <PostalButton />
-            </div>
-        </div>
-
-        <!-- Reverso -->
-        <div class="postal-back w-full h-full absolute backface-hidden bg-[#faf6ef] shadow-2xl  p-6 sm:p-8 flex flex-col md:flex-row justify-between text-slate-800 overflow-hidden border border-amber-200/60 select-none">
-
-            <!-- COLUMNA IZQUIERDA: Marca, Mensaje, Enlace (móvil) y Pie -->
-            <div class="w-full md:w-[55%] flex flex-col justify-between pr-0 md:pr-8 md:border-r border-slate-300/80 h-full">
-
-                <!-- Cabecera de la Marca (pt-20 separa claramente el título del sello) -->
-                <div class="flex items-center justify-center gap-3 pt-20 sm:pt-24 md:pt-0">
-                    <div class="h-px bg-slate-300 flex-1"></div>
-                    <h4 class="font-serif tracking-widest uppercase text-xs sm:text-sm font-bold text-slate-600">{backtitle}</h4>
-                    <div class="h-px bg-slate-300 flex-1"></div>
-                </div>
-
-                <!-- Área del Mensaje con Líneas Decorativas -->
-                <div class="relative my-auto py-2">
-                    <!-- Texto principal con cuaderno de líneas dinámico en el fondo -->
-                    <p class="font-serif italic text-slate-700 text-base sm:text-lg text-center md:text-left relative z-10 leading-[2.2rem] bg-[linear-gradient(to_bottom,transparent_calc(2.2rem-1px),#cbd5e1_2.2rem)] bg-[size:100%_2.2rem] py-1">
-                        {message}
-                    </p>
-                </div>
-
-                <!-- GRUPO INFERIOR EN MÓVIL: ENLACE + PIE FIJADOS AL FONDO (mt-auto) -->
-                <div class="mt-auto pt-2 flex flex-col items-center md:items-start gap-2">
-
-                    <!-- Enlace en Móvil (Justo encima del pie) -->
-                    <a href={link} class="stop-propagation inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800 underline decoration-blue-300 underline-offset-4 transition-colors md:hidden">
-                        <span>Visitar Enlace</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </a>
-
-                    <!-- Pie de página -->
-                    <div class="text-[10px] text-slate-400 font-mono tracking-wider text-center md:text-left uppercase">
-                        {footer}
-                    </div>
-                </div>
-            </div>
-
-            <!-- COLUMNA DERECHA: Sello, Líneas de Dirección y Enlace (Escritorio) -->
-            <div class="w-full md:w-[45%] flex flex-col justify-between pl-0 md:pl-8 pt-0 border-t-0 md:border-t-0 border-slate-200">
-
-                <!-- Estampilla / Sello -->
-                <div class="absolute top-5 right-5 md:relative md:top-0 md:right-0 flex justify-end">
-                    <div class="w-12 h-14 sm:w-16 sm:h-20 border-2 border-dashed border-amber-800/30 bg-amber-100/40 rounded flex flex-col items-center justify-center text-[8px] sm:text-[9px] font-bold tracking-widest text-amber-900/60 p-1 text-center shadow-inner">
-                        <span>{stamp}</span>
-                        <span class="text-[6px] sm:text-[7px] font-normal opacity-75 mt-0.5">CUARESMA</span>
-                    </div>
-                </div>
-
-                <!-- Líneas simuladas para Dirección/Destinatario (Solo escritorio) -->
-                <div class="hidden md:block space-y-4 my-4 sm:my-6 w-full opacity-40">
-                    <div class="border-b border-slate-500 w-full"></div>
-                    <div class="border-b border-slate-500 w-full"></div>
-                    <div class="border-b border-slate-500 w-3/4"></div>
-                </div>
-
-                <!-- Enlace en Escritorio (Abajo a la derecha) -->
-                <div class="hidden md:flex justify-end items-center">
-                    <a href={link} class="stop-propagation inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800 underline decoration-blue-300 underline-offset-4 transition-colors">
-                        <span>Visitar Enlace</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
+<article class="postal" id={`postal-${id}`}>
+  <div class="hoja">
+    <div class="cara frente">
+      {image ? (
+        <Image src={image} alt={`Vista del proyecto ${backtitle}`} widths={[600, 1000, 1640]} sizes="(max-width: 62rem) 92vw, 52rem" />
+      ) : (
+        <div class="dibujo"><Ondas familia="Oceano" /><strong>{backtitle}</strong></div>
+      )}
+      <h3>{title}</h3>
     </div>
-</div>
-
-<!-- Overlay único para todas las postales -->
-<div id="postal-overlay" class="postal-overlay"></div>
+    <div class="cara dorso" inert>
+      <div class="mensaje">
+        <p class="nombre">{backtitle}</p>
+        <p class="nota">{message}</p>
+        <p class="pie">{footer}</p>
+      </div>
+      <div class="direccion">
+        <div class="estampilla"><img src={barco} alt="" width="132" height="141" /><span>{stamp}</span></div>
+        {link ? <a href={link}>Visitar el sitio</a> : <><i /><i /><i /></>}
+      </div>
+    </div>
+  </div>
+  <button class="girar" type="button" aria-pressed="false" aria-label={`Girar la postal de ${backtitle}`}>
+    <Ondas familia="botón" />
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" /></svg>
+  </button>
+</article>
 
 <script>
-    function initPostals() {
-        const containers = document.querySelectorAll('.postal-container');
-        const overlay = document.getElementById('postal-overlay');
-
-        containers.forEach(container => {
-            const el = container as HTMLElement;
-            if (el.dataset.initialized) return;
-            el.dataset.initialized = 'true';
-
-            el.addEventListener('click', (e) => {
-                const target = e.target as HTMLElement;
-                if (target.closest('a') || target.closest('button')) return;
-
-                if (el.classList.contains('is-expanded')) {
-                    closePostal(el, overlay);
-                } else {
-                    openPostal(el, overlay);
-                }
-            });
-        });
-
-        overlay?.addEventListener('click', () => {
-            const expanded = document.querySelector('.postal-container.is-expanded') as HTMLElement;
-            if (expanded) closePostal(expanded, overlay);
-        });
-    }
-
-    function openPostal(card: HTMLElement, overlay: HTMLElement | null) {
-        // 1. FIRST: Guardar posición inicial
-        const first = card.getBoundingClientRect();
-
-        // 2. LAST: Cambiar a estado expandido
-        card.classList.add('is-expanded');
-        if (overlay) overlay.classList.add('is-active');
-        document.body.style.overflow = 'hidden';
-
-        const last = card.getBoundingClientRect();
-
-        // 3. INVERT: Calcular diferencia y aplicar transform instantáneo
-        const dx = first.left - last.left;
-        const dy = first.top - last.top;
-        const dw = first.width / last.width;
-        const dh = first.height / last.height;
-
-        // Aplicamos el invert sin transiciones
-        card.style.transition = 'none';
-        card.style.transform = `translate(${dx}px, ${dy}px) scale(${dw}, ${dh})`;
-
-        // 4. PLAY: Forzar reflow y animar
-        requestAnimationFrame(() => {
-            card.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
-            card.style.transform = 'translate(0, 0) scale(1)';
-
-            // Girar la tarjeta a mitad de la expansión
-            const inner = card.querySelector('.postal-inner') as HTMLElement;
-            setTimeout(() => {
-                if (inner) inner.style.transform = 'rotateY(180deg)';
-            }, 150);
-        });
-    }
-
-    function closePostal(card: HTMLElement, overlay: HTMLElement | null) {
-        const inner = card.querySelector('.postal-inner') as HTMLElement;
-
-        // Primero quitamos el giro
-        if (inner) inner.style.transform = 'rotateY(0deg)';
-
-        // Esperamos un poco para que empiece a girar antes de encogerse
-        setTimeout(() => {
-            // Para cerrar, calculamos a dónde debe volver (buscando su placeholder o posición original)
-            // En este caso, simplemente revertimos el proceso
-            card.style.transform = '';
-            card.classList.remove('is-expanded');
-            if (overlay) overlay.classList.remove('is-active');
-            document.body.style.overflow = '';
-
-            // Limpiar estilos inline tras la animación
-            setTimeout(() => {
-                card.style.transition = '';
-            }, 600);
-        }, 100);
-    }
-
-    document.addEventListener('DOMContentLoaded', initPostals);
-    document.addEventListener('astro:page-load', initPostals);
+  document.querySelectorAll<HTMLElement>('.postal').forEach((postal) => {
+    const boton = postal.querySelector<HTMLButtonElement>('.girar')!;
+    const [frente, dorso] = postal.querySelectorAll<HTMLElement>('.cara');
+    const girar = () => {
+      const vuelta = postal.classList.toggle('vuelta');
+      boton.setAttribute('aria-pressed', String(vuelta));
+      frente.inert = vuelta;
+      dorso.inert = !vuelta;
+    };
+    postal.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('a')) girar();
+    });
+  });
 </script>
 
 <style>
-    .perspective-1000 { perspective: 1000px; }
-    .preserve-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-    .backface-hidden { backface-visibility: hidden; }
+  .postal { position: relative; perspective: 1600px; cursor: pointer; }
+  .hoja {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.4, 0.1, 0.2, 1);
+  }
+  .vuelta .hoja { transform: rotateY(180deg); }
+  .cara {
+    grid-area: 1 / 1;
+    min-width: 0;
+    background: #fffdf8;
+    backface-visibility: hidden;
+    box-shadow: 0 1.2rem 2.4rem -1.2rem rgb(5 13 77 / 0.45);
+  }
+  .frente { display: flex; flex-direction: column; padding: 0.75rem 0.75rem 0; }
+  .frente :global(img), .dibujo { width: 100%; aspect-ratio: 1643 / 950; object-fit: cover; }
+  h3 { padding: 1rem 5.5rem 1rem 0.35rem; font: 1.4rem/1.2 var(--font-veneer); }
+  .dibujo { position: relative; overflow: hidden; background: var(--arena); }
+  .dibujo :global(.ondas) { position: absolute; left: -6%; top: 40%; width: 88%; }
+  .dibujo strong {
+    position: absolute;
+    inset: 11% 8% auto;
+    font: 400 clamp(1.9rem, 3.6vw, 3rem)/1 var(--font-bushi);
+    color: #d04a00;
+    text-align: right;
+    text-transform: lowercase;
+  }
 
-    .postal-front { transform: rotateY(0deg); z-index: 2; }
-    .postal-back { transform: rotateY(180deg); }
+  .dorso { display: grid; grid-template-columns: 1.35fr 1fr; padding: clamp(1rem, 2.5vw, 2.25rem); transform: rotateY(180deg); }
+  .mensaje { display: flex; flex-direction: column; padding-right: clamp(0.9rem, 2.5vw, 2.25rem); border-right: 1px solid #c6c2b3; }
+  .nombre { font: 1.25rem/1.2 var(--font-veneer); }
+  .nota { margin-block: auto; font: clamp(1.05rem, 2vw, 1.55rem)/1.35 var(--font-bushi); color: var(--anil); word-spacing: 0.14em; }
+  .pie { font-size: 0.8125rem; line-height: 1.4; }
+  .direccion { display: flex; flex-direction: column; padding: 0 0 4.2rem clamp(0.9rem, 2.5vw, 2.25rem); }
+  .estampilla { align-self: end; display: grid; justify-items: center; gap: 0.35rem; padding: 0.6rem 0.7rem 0.45rem; background: #d04a00; color: #fff; outline: 2px dashed #d04a00; outline-offset: 3px; }
+  .estampilla img { width: 2.2rem; height: auto; }
+  .estampilla span { font: 0.95rem/1 var(--font-veneer); }
+  .direccion a { margin-top: auto; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+  .direccion i { height: 1px; margin-top: clamp(1.2rem, 3vw, 2.4rem); background: #bebcb4; }
 
-    /* Estado expandido: Centrado en pantalla */
-    .postal-container.is-expanded {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        margin: auto; /* Truco para centrar con fixed */
-        z-index: 10000;
-        width: 80vw;
-        height: 50vw;
-        max-width: 900px;
-        max-height: 600px;
-    }
+  .girar { position: absolute; right: 0.6rem; bottom: 0.35rem; display: grid; place-items: center; width: 4.4rem; cursor: pointer; }
+  .girar > :global(*) { grid-area: 1 / 1; }
+  .girar > svg:last-child { position: relative; width: 1.25rem; fill: none; stroke: var(--abismo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-    @media (max-width: 768px) {
-        .postal-container.is-expanded {
-            width: 90vw;
-            height: 120vw; /* Más alta en móvil */
-        }
-    }
-
-    /* Overlay con Blur */
-    .postal-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0);
-        backdrop-filter: blur(0px);
-        transition: all 0.5s ease;
-        z-index: 9999;
-        pointer-events: none;
-        visibility: hidden;
-    }
-
-    .postal-overlay.is-active {
-        background: rgba(0, 0, 0, 0.7);
-        backdrop-filter: blur(8px);
-        pointer-events: all;
-        visibility: visible;
-    }
+  @media (max-width: 47.9rem) { .pie { display: none; } h3 { font-size: 1.15rem; } }
 </style>

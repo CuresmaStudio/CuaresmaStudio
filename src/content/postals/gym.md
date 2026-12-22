@@ -1,10 +1,8 @@
 ---
-title: "Landing Olympo Gym"
+title: "Landing de Olympo Gym"
 backtitle: "Olympo Gym"
-image: "/tropicana.png"
-stamp: "Carlos"
-link: "https://tropicana.com"
-footer: "Edición Especial • Cuaresma Studio"
+stamp: "Cuba"
+order: 2
 ---
 
-"Aqui si se pone uno bien fitnes."
+Aquí sí se pone uno bien fitness.

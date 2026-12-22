@@ -1,0 +1,21 @@
+---
+import Marea from './Marea.astro';
+---
+<section class="vientos">
+  <div class="ancho">
+    <h2>En Cuba, los vientos de Cuaresma llegan con la primavera y <em>no dejan nada quieto.</em></h2>
+    <p>
+      De ahí sale nuestro nombre, y también nuestra manera de trabajar. Entramos en tu negocio, movemos lo que
+      está atascado y lo convertimos en software que se ajusta a cómo trabajas tú.
+    </p>
+  </div>
+  <Marea tonos={['#121950', '#1f2973', '#223096', '#303fad', '#4c5ac2', '#3a91bb', '#76b4d2', '#f9f2e9']} />
+</section>
+
+<style>
+  .vientos { position: relative; background: var(--abismo); color: var(--papel); }
+  .ancho { padding-block: clamp(4rem, 10vw, 9rem) clamp(4rem, 8vw, 7rem); }
+  h2 { max-width: 19em; font: clamp(2.1rem, 5.1vw, 5rem)/1.12 var(--font-bushi); text-wrap: balance; }
+  em { font-style: normal; color: #76b4d2; }
+  p { max-width: 36rem; margin: 2.5rem 0 0 auto; font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.6; }
+</style>

@@ -1,19 +1,20 @@
-import { defineCollection, z } from "astro:content";
-
-// Importamos el cargador de archivos locales
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const postals = defineCollection({
-    // Usamos glob para decirle dónde están los archivos
-    loader: glob({ pattern: '**/[^_]*.md', base: "./src/content/postals" }),
-    schema: z.object({
-        title: z.string(),
-        backtitle: z.string(),
-        image: z.string(),
-        stamp: z.string(),
-        footer: z.string().default("Edición Especial • Cuaresma Studio"),
-        link: z.string(),
-    })
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/postals' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      backtitle: z.string(),
+      /** Sin imagen, la postal se ilustra con las ondas del océano. */
+      image: image().optional(),
+      stamp: z.string(),
+      footer: z.string().default('Edición especial · Cuaresma Studio'),
+      link: z.url().optional(),
+      order: z.number().default(99),
+    }),
 });
 
 export const collections = { postals };

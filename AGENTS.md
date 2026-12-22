@@ -1,4 +1,4 @@
-# Agent Guide: Olympo Gym
+# Agent Guide: Cuaresma Studio
 
 ## Stack
 - **Framework:** Astro 6+ (with React integration)
@@ -14,6 +14,12 @@
 - **Layouts:** `src/layouts/`.
 - **Styles:** Global styles in `src/styles/global.css`. 
 - **Tailwind 4:** Configured in `astro.config.mjs` via Vite plugin. `tailwind.config.mjs` is empty/unused.
+
+## Diseño
+- Idea central: ondas concéntricas en distintos tonos de un mismo color. `Ondas.astro` apila los SVG numerados de `public/` (Oceano, sol, Nube, botón); `Marea.astro` hace la transición de color entre secciones.
+- Colores: `public/paletacolores web.svg`. Tipografías: Bushi (títulos; la demo no trae números), Veneer (etiquetas y números), Figtree (texto).
+- Datos de contacto y menú: `src/data/sitio.ts`. Proyectos: `src/content/postals/*.md`.
+- La web se sirve bajo `/CuaresmaStudio`: usar `import.meta.env.BASE_URL` para enlazar archivos de `public/`.
 
 ## Verification
 1. Run `npx astro check` to validate types and syntax.

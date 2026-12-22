@@ -1,0 +1,16 @@
+---
+import { ondas, type Familia } from '../lib/ondas';
+
+interface Props {
+  familia: Familia;
+  /** Recolorea las capas, de la más grande a la más pequeña. */
+  tonos?: string[];
+  class?: string;
+}
+const { familia, tonos, class: clase } = Astro.props;
+const { capas, viewBox } = ondas(familia);
+---
+<svg class:list={['ondas', clase]} viewBox={viewBox} aria-hidden="true">
+  <slot />
+  {capas.map((c, i) => <path class="onda" style={`--i:${i}`} d={c.d} fill={tonos?.[i] ?? c.color} />)}
+</svg>

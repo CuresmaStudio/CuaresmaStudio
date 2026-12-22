@@ -1,0 +1,18 @@
+---
+import { banda } from '../lib/ondas';
+
+interface Props {
+  /** Tonos de arriba abajo; el último debe ser el fondo de la sección siguiente. */
+  tonos: string[];
+}
+const { tonos } = Astro.props;
+const paso = 44;
+const alto = 60 + paso * tonos.length;
+---
+<div class="marea" aria-hidden="true" style={`--alto:${alto}px`}>
+  {tonos.map((t, i) => (
+    <svg viewBox={`0 0 2880 ${alto}`} preserveAspectRatio="none" style={`--t:${38 + ((i * 7) % 5) * 6}s`}>
+      <path d={banda(i, 34 + i * paso, alto + 2)} fill={t} />
+    </svg>
+  ))}
+</div>

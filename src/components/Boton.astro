@@ -1,0 +1,16 @@
+---
+import Ondas from './Ondas.astro';
+
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  tonos?: string[];
+  class?: string;
+}
+const { href, type = 'button', tonos, class: clase } = Astro.props;
+const Etiqueta = href ? 'a' : 'button';
+---
+<Etiqueta class:list={['boton', clase]} href={href} type={href ? undefined : type}>
+  <Ondas familia="botón" tonos={tonos} />
+  <span><slot /></span>
+</Etiqueta>

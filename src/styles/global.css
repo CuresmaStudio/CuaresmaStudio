@@ -1,28 +1,76 @@
 @import "tailwindcss";
 
-/* 1. Definir los archivos de fuente */
 @font-face {
-    font-family: "Bushi";
-    src: url('../fonts/BushiRetroDemo-Regular.otf') format('opentype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
+  font-family: "Bushi";
+  src: url("../fonts/bushi.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Veneer";
+  src: url("../fonts/veneer.woff2") format("woff2");
+  font-display: swap;
 }
 
-@font-face {
-    font-family: "Veneer";
-    src: url('../fonts/Veneer.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
-/* 2. Configurar el tema (esto reemplaza al tailwind.config.js) */
 @theme {
-    --font-bushi: "Bushi", sans-serif;
-    --font-veneer: "Veneer", serif;
+  --font-bushi: "Bushi", "Arial Rounded MT Bold", sans-serif;
+  --font-veneer: "Veneer", "Impact", sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
 }
 
-/* 3. Tus otros imports de Fontsource */
-@import "@fontsource/montserrat/900.css";
-@import "@fontsource/inter/400.css";
+/* Paleta: public/paletacolores web.svg */
+:root {
+  --abismo: #050d4d;
+  --marino: #1f2973;
+  --anil: #223096;
+  --arena: #e5d595;
+  --papel: #f9f2e9;
+  --margen: clamp(1.15rem, 5vw, 5rem);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--abismo); color: var(--abismo); font-family: var(--font-sans); overflow-x: clip; }
+::selection { background: #e18011; color: var(--abismo); }
+:focus-visible { outline: 3px solid #e05311; outline-offset: 4px; border-radius: 0.5rem; }
+
+.ancho { max-width: 86rem; margin-inline: auto; padding-inline: var(--margen); }
+.titulo { font: clamp(2.6rem, 6.2vw, 6rem)/1.02 var(--font-bushi); text-wrap: balance; }
+section[id] { scroll-margin-top: 1rem; }
+
+.saltar { position: absolute; left: 1rem; top: -5rem; z-index: 50; padding: 0.75rem 1.25rem; background: var(--papel); }
+.saltar:focus { top: 1rem; }
+
+/* Ondas: cada tono respira un poco después que el anterior. */
+.ondas { display: block; overflow: visible; }
+.onda { transform-box: fill-box; transform-origin: center; }
+:is(.hero, .panel.activo) .onda {
+  animation: respirar 6s ease-in-out calc(var(--i) * -0.8s) infinite alternate;
+}
+@keyframes respirar {
+  from { transform: translate(-0.6%, 0.5%) rotate(-0.7deg); }
+  to { transform: translate(0.6%, -0.7%) rotate(0.8deg); }
+}
+
+/* Botón: las cinco piedras concéntricas de public/botón N.svg */
+.boton { position: relative; display: grid; place-items: center; width: 11.5rem; flex: none; color: var(--abismo); cursor: pointer; }
+.boton > * { grid-area: 1 / 1; }
+.boton .ondas { width: 100%; }
+.boton > span { position: relative; max-width: 5.6rem; font-weight: 750; font-size: 1.0625rem; line-height: 1.2; text-align: center; translate: 0 -2px; }
+:is(.hero, .panel, .contacto) .boton .onda, .abrir .onda, .cerrar .onda, .girar .onda, .numero .onda { animation: none; transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc((4 - var(--i)) * 35ms); }
+main .boton:hover .onda, :is(.boton, .abrir, .cerrar, .girar):hover .onda { transform: scale(calc(1.03 + (4 - var(--i)) * 0.022)) rotate(calc((4 - var(--i)) * -5deg)); }
+.boton:active .onda { transform: scale(0.95); }
+
+/* Marea: el paso de un color a otro entre secciones. */
+.marea { position: relative; overflow: hidden; height: clamp(calc(var(--alto) * 0.6), 22vw, var(--alto)); margin-bottom: -1px; pointer-events: none; }
+/* Un svg por tono: así el desplazamiento lo hace la GPU sin repintar. */
+.marea svg { position: absolute; left: 0; top: 0; width: max(200%, 120rem); height: 100%; will-change: transform; animation: marea var(--t) linear infinite; }
+.marea svg:nth-child(even) { animation-direction: reverse; }
+@keyframes marea { to { transform: translateX(-50%); } }
+.hero .marea { position: absolute; inset: auto 0 0; }
+
+/* Fuera de pantalla no se gasta batería (ver Layout.astro). */
+.en-pausa, .en-pausa * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
