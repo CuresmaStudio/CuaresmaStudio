@@ -23,7 +23,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
 
   /*
    * Dos barcos que parecen uno. El de la portada navega solo, sin depender del scroll: emerge,
-   * cruza la ola, sale por la derecha y vuelve a empezar; el titular cambia a su paso. Al bajar se
+   * cruza la ola, sale por la derecha y vuelve a empezar. Al bajar se
    * sumerge, y el de la base emerge con la franja inferior y la recorre hasta el final de la página.
    * Ambos van detrás del agua y su altura se calcula en cada fotograma sobre la superficie real,
    * así que nunca se despegan del azul.
@@ -142,7 +142,6 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
       const avance = quieto ? 0 : limitar((reloj - 0.8) / (VUELTA - 0.8));
       const emerge = quieto ? 1 : suave(limitar(reloj / 1.5));
       const sumerge = suave(limitar((scrollY / h - 0.1) / 0.28));
-      if (!quieto) hero.classList.toggle('segundo-texto', avance > 0.35);
       deOla.navegar(entre(w * 0.12, w + 90, avance), (x) => Math.min(o(x), a(x)) - arriba, Math.max(1 - emerge, sumerge) * 120);
     }
     if (bajada > 0) {
@@ -156,7 +155,6 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
   if (quieto) {
     addEventListener('scroll', pintar, { passive: true });
     pintar();
-    setInterval(() => hero.classList.toggle('segundo-texto'), 7000);
   } else {
     const bucle = () => { pintar(); requestAnimationFrame(bucle); };
     bucle();
