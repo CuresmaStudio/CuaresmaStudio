@@ -14,7 +14,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
       <svg viewBox="0 0 2880 110" preserveAspectRatio="none" style={`--t:${19 + i * 7}s`}><path d={banda(i, 32 + i * 16, 112)} fill={c} /></svg>
     ))}
   </div>
-  <div id="barco" class="vuelta" data-cresta={JSON.stringify(cresta('Oceano'))} data-caja={JSON.stringify(caja)}>
+  <div id="barco" data-cresta={JSON.stringify(cresta('Oceano'))} data-caja={JSON.stringify(caja)}>
     <div class="rumbo-barco"><svg viewBox="0 0 126 136" set:html={barco} /></div>
   </div>
   <div class="agua">
@@ -26,8 +26,9 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
 
 <script>
   /*
-   * El barco acompaña todo el scroll: cruza la ola de la portada de derecha a izquierda, baja a la franja de
-   * agua del borde inferior y la recorre de izquierda a derecha hasta el final.
+   * El barco acompaña todo el scroll, siempre de izquierda a derecha: en la portada llega por el
+   * agua, cruza la ola y sale por la derecha; después reaparece por la izquierda en la franja de
+   * agua del borde inferior y la recorre hasta el final de la página.
    */
   type Punto = [number, number];
   const barco = document.querySelector<HTMLElement>('#barco')!;
@@ -62,6 +63,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
     return true; // pie de página
   };
 
+  let abajo = false;
   let meta = NaN;
   let x = NaN;
   let y = NaN;
@@ -80,46 +82,55 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
       const p = cresta[Math.round(limitar(t) * (cresta.length - 1))];
       return [m.left + ((p[0] - caja[0]) * m.width) / caja[2], m.top + ((p[1] - caja[1]) * m.height) / caja[3]];
     };
-    // Cruza la ola de derecha a izquierda, sin salirse de la pantalla.
     const [izq, der] = [en(0)[0], en(1)[0]];
     const aT = (px: number) => limitar((px - izq) / (der - izq));
-    let fin = aT(w * 0.14);
     const flotacion = linea.getBoundingClientRect().top + 5;
-    while (fin < 0.5 && en(fin)[1] > flotacion) fin += 0.02; // la ola se hunde: no seguir bajo el agua
-    let inicio = aT(w * 0.82);
-    while (inicio > 0.5 && en(inicio)[1] > flotacion - 25) inicio -= 0.02;
-    const t = entre(inicio, fin, limitar(avance / 0.7));
-    const orilla = suave(limitar((avance - 0.7) / 0.3)); // sale de la ola y sigue por el agua hasta la izquierda
+    // Tramo de la ola que asoma del agua y cabe en la pantalla.
+    let [sube, baja] = [aT(w * 0.14), aT(w * 0.92)];
+    while (sube < 0.5 && en(sube)[1] > flotacion) sube += 0.02;
+    while (baja > 0.5 && en(baja)[1] > flotacion) baja -= 0.02;
+    const llega = suave(limitar(avance / 0.2));
+    const sale = limitar((avance - 0.75) / 0.25);
+    const t = entre(sube, baja, limitar((avance - 0.2) / 0.55));
     const [ox, oy] = en(t);
-    const [cx, cy] = [entre(ox, w * 0.12, orilla), entre(oy, flotacion + 26, orilla)];
+    const cx = sale ? entre(ox, w + 90, sale) : entre(Math.min(w * 0.12, ox), ox, llega);
+    const cy = sale ? entre(oy, Math.min(flotacion + 26, oy + 45), suave(sale)) : entre(flotacion + 26, oy, llega);
     const [ax, ay] = en(t - 0.08);
     const [bx, by] = en(t + 0.08);
     const pendiente = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
 
     const bajada = suave(limitar((scrollY - pausa) / (h * 0.55)));
     const total = limitar((scrollY - pausa) / (document.documentElement.scrollHeight - h - pausa));
-    // Ya abajo, de izquierda a derecha hasta el final de la página.
-    const fx = entre(cx, w * 0.86, total);
     travesia.style.setProperty('--agua', String(bajada));
-    return { bajada, x: entre(cx, fx, bajada), y: entre(cy + 5, h - 30, bajada), giro: entre(Math.max(-18, Math.min(18, pendiente * 0.5)) * (1 - orilla), 0, bajada) };
+    if (scrollY <= pausa) {
+      const inclina = Math.max(-18, Math.min(18, pendiente * 0.5)) * llega * (1 - sale);
+      return { abajo: false, x: cx, y: cy + 5, giro: inclina };
+    }
+    return { abajo: true, x: entre(-90, w * 0.1, bajada) + w * 0.76 * total, y: h - 30, giro: 0 };
   };
 
   const mover = () => {
     marco = 0;
     const d = destino();
-    if (Number.isNaN(meta)) meta = d.x;
+    if (Number.isNaN(x)) {
+      [x, y, giro, meta] = [quieto ? d.x : d.x - innerWidth * 0.08, d.y, d.giro, d.x];
+    } else if (d.abajo !== abajo) {
+      // Salió por un lado y entra por el otro.
+      [x, y, giro, meta] = [d.abajo ? -90 : innerWidth + 90, d.y, 0, d.x];
+      barco.classList.toggle('vuelta', !d.abajo);
+    }
+    abajo = d.abajo;
     if (Math.abs(d.x - meta) > 0.5) {
       barco.classList.toggle('vuelta', d.x < meta);
       meta = d.x;
     }
-    const k = quieto || Number.isNaN(x) ? 1 : 0.13;
-    if (Number.isNaN(x)) [x, y, giro] = [quieto ? d.x : d.x + innerWidth * 0.06, d.y + (quieto ? 0 : 14), d.giro];
+    const k = quieto ? 1 : 0.13;
     const dx = (d.x - x) * k;
     x += dx;
     y += (d.y - y) * k;
     giro += (d.giro - giro) * k;
     barco.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${giro.toFixed(2)}deg)`;
-    barco.classList.toggle('claro', d.bajada > 0.15 && (y < hero.getBoundingClientRect().bottom || oscuro(x, y - 30)));
+    barco.classList.toggle('claro', abajo && oscuro(x, y - 30));
     document.documentElement.style.setProperty('--menu', oscuro(menu.offsetLeft + menu.offsetWidth / 2, menu.offsetTop + menu.offsetHeight / 2) ? 'var(--papel)' : 'var(--abismo)');
     if (Math.abs(d.x - x) + Math.abs(d.y - y) > 0.4) pedir();
   };

@@ -1,6 +1,6 @@
 ---
+import { readFileSync } from 'node:fs';
 import Marea from './Marea.astro';
-import Ondas from './Ondas.astro';
 
 const pasos = [
   { t: 'Escuchamos', p: 'Nos cuentas cómo trabajas hoy y qué te frena. Salimos con el problema por escrito.' },
@@ -8,19 +8,68 @@ const pasos = [
   { t: 'Construimos', p: 'Avanzamos por partes que puedes abrir y probar, para corregir a tiempo.' },
   { t: 'Seguimos a bordo', p: 'Lo ponemos en marcha contigo y lo ajustamos cuando tu negocio cambia.' },
 ];
+
+// El barco de la marca en construcción: casco y vela pequeña hechos, vela grande por hacer.
+const [casco, velaGrande, velaChica] = readFileSync('public/Barco Azul sin ola.svg', 'utf8')
+  .match(/ d="([^"]+)"/)![1]
+  .match(/M[^M]+/g)!;
+
+// Tres olas seguidas; la cresta queda bajo la ilustración.
+const superficie = 'M-300,30' + [0, 1, 2].map((i) => {
+  const x = i * 300 - 300;
+  return `C${x + 25},30 ${x + 45},8 ${x + 75},8S${x + 125},30 ${x + 150},30S${x + 200},52 ${x + 225},52S${x + 275},30 ${x + 300},30`;
+}).join('');
 ---
 <section class="rumbo" id="rumbo">
   <div class="ancho">
     <h2 class="titulo">Cómo trabajamos</h2>
+    <p class="entrada">De la primera conversación a puerto, en cuatro etapas.</p>
     <ol>
       {pasos.map((s, i) => (
-        <li style={`--n:${i}`}>
-          <div class="numero pulso" style={`--ritmo:4.8s;--fuerza:1.07`}>
-            <Ondas familia="botón" tonos={['#e18011', '#e4a760', '#e5d595', '#f0e7c3', '#f9f2e9']} />
-            <span aria-hidden="true">{i + 1}</span>
+        <li>
+          <div class="escena-paso" aria-hidden="true">
+            <svg class="objeto" viewBox="0 0 120 120" style={`--i:${i}`}>
+              {i === 0 && (
+                <g transform="rotate(24 60 70)">
+                  <rect x="51" y="4" width="18" height="16" rx="4" fill="#d04a00" />
+                  <path d="M50 18h20v18c0 8 14 10 14 24v42a12 12 0 0 1-12 12H48a12 12 0 0 1-12-12V60c0-14 14-16 14-24z" fill="#f9f2e9" stroke="#050d4d" stroke-width="5" stroke-linejoin="round" />
+                  <rect x="48" y="58" width="24" height="42" rx="4" fill="#eb9430" />
+                  <path d="M54 69h12M54 79h12M54 89h7" stroke="#050d4d" stroke-width="3.5" stroke-linecap="round" />
+                </g>
+              )}
+              {i === 1 && (
+                <g>
+                  <rect x="50" y="2" width="20" height="16" rx="7" fill="#050d4d" />
+                  <circle cx="60" cy="64" r="47" fill="#f9f2e9" stroke="#050d4d" stroke-width="6" />
+                  <path d="M60 25v7M60 96v7M21 64h7M92 64h7" stroke="#050d4d" stroke-width="4" stroke-linecap="round" />
+                  <g class="aguja"><path d="M60 32 70 64H50z" fill="#d04a00" /><path d="M60 96 50 64h20z" fill="#050d4d" /><circle cx="60" cy="64" r="4" fill="#f9f2e9" /></g>
+                </g>
+              )}
+              {i === 2 && (
+                <g transform="translate(2 1) scale(.9) translate(-1366 -998)" stroke-width="8.75" stroke-linejoin="round" stroke-linecap="round">
+                  <path d={casco} fill="#050d4d" stroke="#050d4d" />
+                  <path d={velaChica} fill="#050d4d" stroke="#050d4d" />
+                  <path d={velaGrande} fill="#f9f2e9" stroke="#050d4d" stroke-width="4.5" stroke-dasharray="7 8" />
+                </g>
+              )}
+              {i === 3 && (
+                <g>
+                  <path d="M46 26 2 10v32zM74 26l44-16v32z" fill="#f9f2e9" />
+                  <path d="M46 18a14 14 0 0 1 28 0z" fill="#050d4d" />
+                  <rect x="48" y="18" width="24" height="17" fill="#f0e7c3" stroke="#050d4d" stroke-width="4.5" />
+                  <path d="M47 38h26l9 70H38z" fill="#f9f2e9" />
+                  <path d="M45 54h30l2.400 18H42.700zM40.200 91h39.600l2.200 17H38z" fill="#d04a00" />
+                  <path d="M47 38h26l9 70H38z" fill="none" stroke="#050d4d" stroke-width="5" stroke-linejoin="round" />
+                  <path d="M41 38h38" stroke="#050d4d" stroke-width="6" stroke-linecap="round" />
+                </g>
+              )}
+            </svg>
+            <svg class="superficie" viewBox="-300 0 900 60" preserveAspectRatio="none"><path d={superficie} /></svg>
           </div>
-          <h3>{s.t}</h3>
-          <p>{s.p}</p>
+          <div class="texto-paso">
+            <h3><span class="numero">{i + 1}</span>{s.t}</h3>
+            <p>{s.p}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -29,24 +78,42 @@ const pasos = [
 </section>
 
 <style>
-  .rumbo { background: #eb9430; }
+  .rumbo { background: #eb9430; overflow-x: clip; }
   .ancho { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(3rem, 5vw, 5rem); }
-  ol { display: grid; gap: 2.5rem; margin-top: clamp(2.5rem, 4vw, 4rem); }
-  .numero { display: grid; place-items: center; width: 7.5rem; margin-left: -0.75rem; }
-  .numero > :global(*) { grid-area: 1 / 1; }
-  .numero span { position: relative; font: 2.6rem/1 var(--font-veneer); translate: -1px 2px; }
-  h3 { margin-top: 1rem; font: 1.65rem/1.2 var(--font-bushi); }
-  li p { max-width: 21rem; margin-top: 0.7rem; font-size: 1.0625rem; line-height: 1.55; }
+  .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
+  ol { display: grid; margin-top: clamp(2.5rem, 4.5vw, 4.5rem); }
+
+  .escena-paso { position: relative; }
+  .objeto {
+    position: relative;
+    display: block;
+    overflow: visible;
+    transform-origin: 50% 90%;
+    animation: flotar 4.5s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+  }
+  @keyframes flotar { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg) translateY(3px); } }
+  li:last-child .objeto { animation: none; } /* el faro no se mueve */
+  .aguja { transform-origin: 60px 64px; animation: buscar 5s ease-in-out infinite alternate; }
+  @keyframes buscar { from { transform: rotate(18deg); } 40% { transform: rotate(52deg); } to { transform: rotate(34deg); } }
+  .superficie { position: absolute; }
+  .superficie path { fill: none; stroke: var(--abismo); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+  h3 { font: 1.65rem/1.15 var(--font-bushi); }
+  .numero { margin-right: 0.45em; font-family: var(--font-veneer); font-size: 1.15em; color: #8f2f00; }
+  .texto-paso p { max-width: 21rem; margin-top: 0.7rem; font-size: 1.0625rem; line-height: 1.55; }
 
   @media (max-width: 61.9rem) {
-    li { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1.25rem; align-items: center; }
-    .numero { grid-row: 1 / 3; width: 6.5rem; }
-    h3 { margin: 0; align-self: end; }
-    li p { align-self: start; margin-top: 0.4rem; }
+    ol { gap: 2.75rem; }
+    li { display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1.5rem; align-items: center; }
+    .escena-paso { overflow: hidden; padding: 0.75rem 0.5rem 1.1rem; }
+    .superficie { left: -100%; bottom: 0.2rem; width: 300%; height: 1.4rem; }
+    h3 { font-size: 1.45rem; }
+    .texto-paso p { margin-top: 0.4rem; }
   }
-  /* Los cuatro pasos suben y bajan como una ola. */
   @media (min-width: 62rem) {
-    ol { grid-template-columns: repeat(4, 1fr); gap: 2rem; padding-bottom: 5rem; }
-    li:nth-child(odd) { translate: 0 5rem; }
+    ol { grid-template-columns: repeat(4, 1fr); }
+    .objeto { width: 10.5rem; margin-left: calc(25% - 5.25rem); }
+    .superficie { left: -100%; bottom: -1.65rem; width: 300%; height: 3rem; }
+    .texto-paso { padding: 3.6rem 1.75rem 0 0; }
   }
 </style>

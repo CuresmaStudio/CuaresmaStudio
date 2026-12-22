@@ -1,12 +1,10 @@
 ---
 import { sitio } from '../data/sitio';
 import Boton from './Boton.astro';
-import Ondas from './Ondas.astro';
 
 const opciones = ['Desarrollo web', 'Automatizaciones', 'Diseño gráfico', 'Otra cosa'];
 ---
 <section class="contacto" id="contacto">
-  <Ondas familia="Oceano" class="fondo" />
   <div class="ancho">
     <div>
       <h2 class="titulo">¿Hacia dónde quieres navegar?</h2>
@@ -44,7 +42,6 @@ const opciones = ['Desarrollo web', 'Automatizaciones', 'Diseño gráfico', 'Otr
 
 <style>
   .contacto { position: relative; overflow: hidden; background: #1f2973; color: var(--papel); }
-  .contacto > :global(.fondo) { position: absolute; left: -12%; top: 66%; width: 60%; }
   .ancho { position: relative; display: grid; gap: 2.5rem; padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 9vw, 9rem); }
   .entrada { max-width: 27rem; margin-top: 1.5rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.55; }
 
@@ -80,8 +77,6 @@ const opciones = ['Desarrollo web', 'Automatizaciones', 'Diseño gráfico', 'Otr
     .ancho { grid-template-columns: 1.1fr 1fr; gap: 5rem; }
   }
   @media (max-width: 61.9rem) {
-    .contacto { padding-bottom: 38vw; }
-    .contacto > :global(.fondo) { top: auto; bottom: -88vw; left: -10%; width: 110%; }
     .ancho { padding-bottom: 3rem; }
   }
 </style>
