@@ -37,8 +37,8 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
       </div>
     </div>
   </div>
-  <button class="girar" type="button" aria-pressed="false" aria-label={`Girar la postal de ${backtitle}`}>
-    <Ondas familia="botón" />
+  <button class="girar pulso" type="button" aria-pressed="false" aria-label={`Girar la postal de ${backtitle}`}>
+    <Ondas familia="botón" tonos={['#e9e3d3', '#efe9db', '#f3eee2', '#f7f2e8', '#fffdf8']} />
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" /></svg>
   </button>
 </article>
@@ -76,7 +76,7 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
   }
   .frente { display: flex; flex-direction: column; padding: 0.75rem 0.75rem 0; }
   .frente :global(img), .dibujo { width: 100%; aspect-ratio: 1643 / 950; object-fit: cover; }
-  h3 { padding: 1rem 5.5rem 1rem 0.35rem; font: 1.4rem/1.2 var(--font-veneer); }
+  h3 { padding: 1rem 4rem 1rem 0.35rem; font: 1.4rem/1.2 var(--font-veneer); }
   .dibujo { position: relative; overflow: hidden; background: var(--arena); }
   .dibujo :global(.ondas) { position: absolute; left: -6%; top: 40%; width: 88%; }
   .dibujo strong {
@@ -100,9 +100,9 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
   .direccion a { margin-top: auto; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
   .direccion i { height: 1px; margin-top: clamp(1.2rem, 3vw, 2.4rem); background: #bebcb4; }
 
-  .girar { position: absolute; right: 0.6rem; bottom: 0.35rem; display: grid; place-items: center; width: 4.4rem; cursor: pointer; }
+  .girar { position: absolute; right: 0.6rem; bottom: 0.2rem; display: grid; place-items: center; width: 3.2rem; cursor: pointer; --ritmo: 3.6s; --fuerza: 1.14; --luz: 60%; }
   .girar > :global(*) { grid-area: 1 / 1; }
-  .girar > svg:last-child { position: relative; width: 1.25rem; fill: none; stroke: var(--abismo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .girar > svg:last-child { position: relative; width: 1.05rem; fill: none; stroke: var(--anil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   @media (max-width: 47.9rem) { .pie { display: none; } h3 { font-size: 1.15rem; } }
 </style>

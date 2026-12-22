@@ -75,8 +75,11 @@ export function cresta(familia: Familia): Punto[] {
   return Array.from({ length: 41 }, (_, i) => tramo[Math.round((i / 40) * (tramo.length - 1))]);
 }
 
-/** Banda ondulada que se repite cada 1440 unidades, para desplazarla sin costuras. */
-export function banda(i: number, base: number, alto: number) {
+/**
+ * Banda ondulada que se repite cada 1440 unidades, para desplazarla sin costuras.
+ * Rellena desde la onda hasta `hasta`: el alto del dibujo (marea) o 0 (ola que cae desde arriba).
+ */
+export function banda(i: number, base: number, hasta: number) {
   const k = (2 * Math.PI) / 1440;
   const [a1, a2, f1, f2] = [15 + (i % 3) * 5, 5 + (i % 2) * 5, i * 1.15, i * 2.3];
   const y = (x: number) => base + a1 * Math.sin(k * x + f1) + a2 * Math.sin(2 * k * x + f2);
@@ -87,5 +90,5 @@ export function banda(i: number, base: number, alto: number) {
     const s = x + paso;
     d += `C${x + 60},${r(y(x) + m(x) * 60)} ${s - 60},${r(y(s) - m(s) * 60)} ${s},${r(y(s))}`;
   }
-  return `${d}V${alto}H0Z`;
+  return `${d}V${hasta}H0Z`;
 }

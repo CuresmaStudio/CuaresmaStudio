@@ -1,111 +1,135 @@
 ---
 import { readFileSync } from 'node:fs';
 import { enlaces } from '../data/sitio';
-import Ondas from './Ondas.astro';
+import { banda } from '../lib/ondas';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const curva = readFileSync('public/Curva Menú.svg', 'utf8').match(/<g[\s\S]*<\/g>/)![0];
+const curva = readFileSync('public/Curva Menú.svg', 'utf8')
+  .match(/<g[\s\S]*<\/g>/)![0]
+  .replace('stroke:white', 'stroke:currentColor');
+// La más clara va delante y cae primero; las oscuras la alcanzan.
+const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
 ---
 <header class="cabecera">
   <a class="logo" href={base} aria-label="Cuaresma Studio, inicio">
     <img src={`${base}Barco Blanco Completo.svg`} alt="" width="132" height="141" />
   </a>
-  <nav class="en-linea" aria-label="Principal">
-    {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
-  </nav>
 </header>
 
-<button class="abrir" id="abrir-menu" type="button" aria-label="Abrir menú" aria-haspopup="dialog">
-  <Ondas familia="botón" />
-  <span class="curvas">
-    {[0, 1, 2].map(() => <svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />)}
-  </span>
+<button class="olas" id="abrir-menu" type="button" aria-label="Abrir menú" aria-haspopup="dialog">
+  {[0, 1, 2].map(() => <svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />)}
 </button>
 
 <dialog id="menu" aria-label="Menú">
-  <Ondas familia="Oceano" />
-  <button class="cerrar" type="button" aria-label="Cerrar menú">
-    <Ondas familia="botón" />
-    <span class="curvas equis">
-      {[0, 1].map(() => <svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />)}
-    </span>
+  {olas.map((color, i) => (
+    <div class="ola" style={`--i:${i};--n:${olas.length - 1 - i}`} aria-hidden="true">
+      <svg viewBox="0 0 2880 900" preserveAspectRatio="none" style={`--t:${22 + ((i * 7) % 5) * 5}s`}>
+        <path d={banda(i, 850 - i * 34, 0)} fill={color} />
+      </svg>
+    </div>
+  ))}
+  <button class="olas cerrar" type="button" aria-label="Cerrar menú">
+    {[0, 1, 2].map(() => <svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />)}
   </button>
-  <nav aria-label="Menú">
-    {enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
+  <nav aria-label="Principal">
+    {enlaces.map((e, i) => <a href={e.href} style={`--i:${i}`}>{e.texto}</a>)}
   </nav>
 </dialog>
 
 <script>
   const menu = document.querySelector<HTMLDialogElement>('#menu')!;
-  document.querySelector('#abrir-menu')!.addEventListener('click', () => menu.showModal());
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cierre = 0;
+
+  const abrir = () => {
+    clearTimeout(cierre);
+    if (!menu.open) menu.showModal();
+    menu.getBoundingClientRect(); // fija el estado inicial antes de la transición
+    menu.classList.add('desplegado');
+  };
+  const cerrar = () => {
+    menu.classList.remove('desplegado');
+    clearTimeout(cierre);
+    cierre = window.setTimeout(() => menu.close(), quieto ? 0 : 750);
+  };
+
+  document.querySelector('#abrir-menu')!.addEventListener('click', abrir);
+  menu.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
+  menu.addEventListener('close', () => menu.classList.remove('desplegado'));
   menu.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a, .cerrar')) menu.close();
+    const t = e.target as Element;
+    // Enlace, botón de cerrar o cualquier punto fuera de los enlaces.
+    if (t.closest('a, .cerrar') || !t.closest('nav')) cerrar();
   });
 </script>
 
 <style>
-  .cabecera {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    padding: clamp(1rem, 2.2vw, 2rem) var(--margen);
-  }
+  .cabecera { position: absolute; inset: 0 0 auto; z-index: 10; padding: clamp(1rem, 2.2vw, 2rem) var(--margen); pointer-events: none; }
+  .logo { display: inline-block; pointer-events: auto; }
   .logo img { width: clamp(3.6rem, 6.5vw, 5.75rem); height: auto; }
-  .en-linea { display: none; gap: 2.25rem; padding-top: 0.9rem; }
-  .en-linea a {
-    font-weight: 650;
-    color: var(--abismo);
-    text-decoration: underline transparent 2px;
-    text-underline-offset: 0.4em;
-    transition: text-decoration-color 0.2s;
-  }
-  .en-linea a:hover { text-decoration-color: currentColor; }
-  @media (min-width: 56rem) { .en-linea { display: flex; } }
 
-  .abrir, .cerrar {
+  .olas {
     position: fixed;
-    top: clamp(0.8rem, 1.6vw, 1.4rem);
+    top: clamp(1rem, 2vw, 1.9rem);
     right: calc(var(--margen) - 0.6rem);
     z-index: 30;
     display: grid;
-    place-items: center;
-    width: 4.5rem;
-    height: 4.2rem;
+    gap: 3px;
+    width: 3.4rem;
+    padding: 0.7rem 0.6rem;
+    color: var(--menu, var(--abismo));
     cursor: pointer;
+    transition: color 0.35s;
   }
-  .abrir > :global(*), .cerrar > :global(*) { grid-area: 1 / 1; }
-  /* En escritorio aparece al dejar atrás la portada, cuando ya no se ve el menú en línea. */
-  @media (min-width: 56rem) {
-    .abrir { transition: opacity 0.3s, visibility 0.3s; }
-    :global(body:has(.hero:not(.en-pausa))) .abrir { opacity: 0; visibility: hidden; }
-  }
-  @media (max-width: 47.9rem) { .abrir, .cerrar { width: 3.7rem; height: 3.5rem; } .curvas { scale: 0.85; } }
-  .curvas { position: relative; display: grid; gap: 1px; width: 1.55rem; transform: translate(-1px, -1px); }
-  .curvas svg { width: 100%; display: block; overflow: visible; }
-  .curvas :global(path) { stroke: var(--abismo) !important; }
-  .equis svg { grid-area: 1 / 1; rotate: 45deg; }
-  .equis svg + svg { rotate: -45deg; }
+  .olas svg { display: block; width: 100%; overflow: visible; transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), opacity 0.25s; }
+  .olas:not(.cerrar):hover svg:nth-child(odd) { transform: translateX(-4px); }
+  .olas:not(.cerrar):hover svg:nth-child(even) { transform: translateX(4px); }
 
   #menu {
+    position: fixed;
+    inset: 0;
     width: 100%;
     max-width: none;
     height: 100dvh;
     max-height: none;
     overflow: hidden;
-    background: var(--arena);
+    background: none;
+    color: var(--papel);
   }
-  #menu[open] { display: grid; align-items: end; }
-  #menu > :global(.ondas) {
+  #menu::backdrop { background: none; }
+
+  .ola {
     position: absolute;
-    left: 50%;
-    top: 16%;
-    width: max(150vw, 130vh);
-    translate: -52% 0;
+    inset: 0 0 auto;
+    height: 92%;
+    overflow: hidden;
+    transform: translateY(-102%);
+    transition: transform 0.55s cubic-bezier(0.5, 0, 0.7, 0.4) calc(var(--n) * 35ms);
   }
-  #menu nav { position: relative; display: grid; gap: 0.4rem; padding: 0 var(--margen) 12vh; }
-  #menu nav a { font: 2.4rem/1.3 var(--font-bushi); color: var(--papel); }
-  #menu[open] nav { animation: subir 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
-  @keyframes subir { from { transform: translateY(2.5rem); } }
+  .ola svg { width: max(200%, 100rem); height: 100%; will-change: transform; animation: marea var(--t) linear infinite; }
+  .ola:nth-child(even) svg { animation-direction: reverse; }
+  .desplegado .ola { transform: none; transition: transform 0.85s cubic-bezier(0.2, 0.75, 0.25, 1) calc(var(--i) * 75ms); }
+
+  .cerrar { color: var(--papel); opacity: 0; transition: opacity 0.2s; }
+  .desplegado .cerrar { opacity: 1; transition: opacity 0.25s 0.2s; }
+  .desplegado .cerrar svg { transition-delay: 0.35s; }
+  .desplegado .cerrar svg:nth-child(1) { transform: translateY(calc(100% + 3px)) rotate(45deg); }
+  .desplegado .cerrar svg:nth-child(2) { opacity: 0; }
+  .desplegado .cerrar svg:nth-child(3) { transform: translateY(calc(-100% - 3px)) rotate(-45deg); }
+
+  nav { position: relative; display: grid; gap: clamp(0.5rem, 2svh, 1.4rem); justify-items: center; width: fit-content; margin: 17svh auto 0; }
+  nav a {
+    font: clamp(2.1rem, min(5vw, 8.5svh), 4.5rem)/1.2 var(--font-bushi);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-1.5rem);
+    transition: opacity 0.2s, transform 0.2s, color 0.2s;
+  }
+  nav a:hover { color: #76b4d2; }
+  .desplegado nav a {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.4s, transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1), color 0.2s;
+    transition-delay: calc(0.4s + var(--i) * 70ms), calc(0.4s + var(--i) * 70ms), 0s;
+  }
 </style>

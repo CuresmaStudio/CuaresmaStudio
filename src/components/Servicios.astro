@@ -4,6 +4,7 @@ import web from '../assets/sellos/desarrollo-web.webp';
 import auto from '../assets/sellos/automatizaciones.webp';
 import diseno from '../assets/sellos/diseno-grafico.webp';
 import otros from '../assets/sellos/otros-servicios.webp';
+import { readFileSync } from 'node:fs';
 import Boton from './Boton.astro';
 import Marea from './Marea.astro';
 import Ondas from './Ondas.astro';
@@ -39,6 +40,7 @@ const servicios = [
     lista: ['Consultoría técnica', 'Mantenimiento de sistemas existentes', 'Datos y visualización'],
   },
 ];
+const curva = readFileSync('public/Curva Menú.svg', 'utf8').match(/<g[\s\S]*<\/g>/)![0];
 ---
 <section class="servicios" id="servicios">
   <div class="ancho">
@@ -63,13 +65,14 @@ const servicios = [
           class:list={['panel', { activo: i === 0 }]} role="tabpanel" id={`panel-${s.id}`}
           aria-labelledby={`sello-${s.id}`} style={`background:${s.fondo}`}
         >
-          <Ondas familia="sol" tonos={s.tonos} />
+          <Ondas familia="sol" tonos={[`color-mix(in oklab, ${s.fondo}, ${s.tonos[0]})`, ...s.tonos.slice(0, 3)]} />
+          <span class="filete" />
           <div class="detalle">
             <h3>{s.titulo}</h3>
             <p>{s.texto}</p>
-            <ul>{s.lista.map((l) => <li>{l}</li>)}</ul>
+            <ul>{s.lista.map((l) => <li><svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />{l}</li>)}</ul>
           </div>
-          <Boton href="#contacto" tonos={[...s.tonos.slice(0, 4), '#f9f2e9']} class="pedir">Lo quiero</Boton>
+          <Boton href="#contacto" tonos={['#f9f2e9', s.tonos[3], s.tonos[2], s.tonos[0], s.fondo]} class="pedir">Lo quiero</Boton>
         </div>
       ))}
     </div>
@@ -133,15 +136,19 @@ const servicios = [
 
   .paneles { display: grid; }
   .panel {
+    --diente: 20px;
     grid-area: 1 / 1;
     position: relative;
     overflow: hidden;
     display: grid;
     align-items: center;
-    min-height: 27rem;
-    padding: clamp(1.75rem, 5vw, 4.5rem);
-    border-radius: 2.5rem 1.5rem 3rem 1.75rem;
+    min-height: 32rem;
+    padding: clamp(2.6rem, 5.5vw, 5rem);
     color: var(--papel);
+    /* Borde dentado, como los sellos. */
+    mask:
+      linear-gradient(#000 0 0) center / calc(100% - var(--diente)) calc(100% - var(--diente)) no-repeat,
+      radial-gradient(farthest-side, #000 97%, #0000) 0 0 / var(--diente) var(--diente) round;
     clip-path: circle(0% at 50% 0%);
     visibility: hidden;
     transition: clip-path 0.4s, visibility 0s 0.6s;
@@ -152,17 +159,22 @@ const servicios = [
     visibility: visible;
     transition: clip-path 0.9s cubic-bezier(0.3, 0.6, 0.3, 1);
   }
-  .panel > :global(.ondas) { position: absolute; right: -9%; top: -12%; width: 48%; min-width: 24rem; }
-  .detalle { position: relative; max-width: 35rem; }
-  h3 { font: clamp(1.8rem, 3.3vw, 3.1rem)/1.12 var(--font-bushi); text-wrap: balance; }
-  .detalle p { margin: 1.25rem 0 1.5rem; font-size: 1.125rem; line-height: 1.6; }
-  li { padding: 0.55rem 0; font-weight: 600; border-top: 1px solid rgb(249 242 233 / 0.28); }
-  .panel :global(.pedir) { position: absolute; right: 12%; top: 50%; translate: 0 -50%; }
+  .panel > :global(.ondas) { position: absolute; right: -8%; top: -10%; width: 47%; min-width: 24rem; }
+  .filete { position: absolute; inset: 1.6rem; border: 2px solid var(--papel); border-radius: 1.4rem; pointer-events: none; }
+  .detalle { position: relative; max-width: min(36rem, 56%); }
+  h3 { font: clamp(1.9rem, 3.6vw, 3.4rem)/1.1 var(--font-bushi); text-wrap: balance; }
+  .detalle p { margin: 1.25rem 0 1.75rem; font-size: 1.1875rem; line-height: 1.6; }
+  li { display: flex; align-items: center; gap: 0.9rem; padding: 0.4rem 0; font-size: 1.0625rem; font-weight: 650; }
+  li svg { flex: none; width: 1.6rem; overflow: visible; }
+  .panel :global(.pedir) { --letra: var(--papel); position: absolute; right: 13%; top: 50%; width: 12rem; translate: 0 -50%; }
+  .panel:not(.activo) :global(.onda) { animation: none; }
 
   @media (max-width: 47.9rem) {
     .sellos { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1.25rem; }
-    .panel { align-items: start; padding-bottom: 15rem; }
+    .panel { align-items: start; padding: 3rem 2.4rem 15.5rem; }
+    .detalle { max-width: none; }
+    .filete { inset: 1.1rem; border-radius: 1rem; }
     .panel > :global(.ondas) { top: auto; bottom: -15rem; right: -6rem; }
-    .panel :global(.pedir) { top: auto; bottom: 1.25rem; right: 1.25rem; translate: none; }
+    .panel :global(.pedir) { top: auto; bottom: 2.4rem; right: 2.2rem; width: 10.5rem; translate: none; }
   }
 </style>

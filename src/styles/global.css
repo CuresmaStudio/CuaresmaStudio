@@ -39,25 +39,31 @@ section[id] { scroll-margin-top: 1rem; }
 .saltar { position: absolute; left: 1rem; top: -5rem; z-index: 50; padding: 0.75rem 1.25rem; background: var(--papel); }
 .saltar:focus { top: 1rem; }
 
-/* Ondas: cada tono respira un poco después que el anterior. */
+/* Ondas: capas de tonos de un mismo color. */
 .ondas { display: block; overflow: visible; }
-.onda { transform-box: fill-box; transform-origin: center; }
-:is(.hero, .panel.activo) .onda {
-  animation: respirar 6s ease-in-out calc(var(--i) * -0.8s) infinite alternate;
-}
+.onda { fill: var(--c); transform-box: fill-box; transform-origin: center; }
+:is(.mar, .panel.activo > .ondas) .onda { animation: respirar 6s ease-in-out calc(var(--i) * -0.8s) infinite alternate; }
 @keyframes respirar {
   from { transform: translate(-0.6%, 0.5%) rotate(-0.7deg); }
   to { transform: translate(0.6%, -0.7%) rotate(0.8deg); }
 }
 
-/* Botón: las cinco piedras concéntricas de public/botón N.svg */
-.boton { position: relative; display: grid; place-items: center; width: 11.5rem; flex: none; color: var(--abismo); cursor: pointer; }
+/* Pulso: nace en el centro y cada tono, al recibirlo, se agranda y se aclara. */
+.pulso .onda { animation: pulso var(--ritmo, 2.8s) ease-out calc((var(--capas, 5) - var(--i)) * 0.16s) infinite; }
+@keyframes pulso {
+  0%, 70%, 100% { transform: scale(1); fill: var(--c); }
+  28% { transform: scale(var(--fuerza, 1.12)); fill: color-mix(in oklab, var(--c), white var(--luz, 38%)); }
+}
+
+/* Botón: las cinco formas concéntricas de public/botón N.svg */
+.boton { position: relative; display: grid; place-items: center; width: 10.5rem; flex: none; color: var(--letra, var(--abismo)); cursor: pointer; }
 .boton > * { grid-area: 1 / 1; }
-.boton .ondas { width: 100%; }
+.boton .ondas { width: 100%; transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.boton:hover .ondas { scale: 1.07; }
+/* El centro apenas se aclara, para no perder contraste con el texto. */
+.boton .onda:last-child { --luz: 10%; }
+.boton:active .ondas { scale: 0.96; }
 .boton > span { position: relative; max-width: 5.6rem; font-weight: 750; font-size: 1.0625rem; line-height: 1.2; text-align: center; translate: 0 -2px; }
-:is(.hero, .panel, .contacto) .boton .onda, .abrir .onda, .cerrar .onda, .girar .onda, .numero .onda { animation: none; transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc((4 - var(--i)) * 35ms); }
-main .boton:hover .onda, :is(.boton, .abrir, .cerrar, .girar):hover .onda { transform: scale(calc(1.03 + (4 - var(--i)) * 0.022)) rotate(calc((4 - var(--i)) * -5deg)); }
-.boton:active .onda { transform: scale(0.95); }
 
 /* Marea: el paso de un color a otro entre secciones. */
 .marea { position: relative; overflow: hidden; height: clamp(calc(var(--alto) * 0.6), 22vw, var(--alto)); margin-bottom: -1px; pointer-events: none; }
@@ -65,7 +71,7 @@ main .boton:hover .onda, :is(.boton, .abrir, .cerrar, .girar):hover .onda { tran
 .marea svg { position: absolute; left: 0; top: 0; width: max(200%, 120rem); height: 100%; will-change: transform; animation: marea var(--t) linear infinite; }
 .marea svg:nth-child(even) { animation-direction: reverse; }
 @keyframes marea { to { transform: translateX(-50%); } }
-.hero .marea { position: absolute; inset: auto 0 0; }
+.hero .marea { position: absolute; inset: auto 0 0; height: clamp(6.5rem, 17svh, 11rem); }
 
 /* Fuera de pantalla no se gasta batería (ver Layout.astro). */
 .en-pausa, .en-pausa * { animation-play-state: paused !important; }

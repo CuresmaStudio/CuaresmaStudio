@@ -15,7 +15,7 @@ const pasos = [
     <ol>
       {pasos.map((s, i) => (
         <li style={`--n:${i}`}>
-          <div class="numero">
+          <div class="numero pulso" style={`--ritmo:4.8s;--fuerza:1.07`}>
             <Ondas familia="botón" tonos={['#e18011', '#e4a760', '#e5d595', '#f0e7c3', '#f9f2e9']} />
             <span aria-hidden="true">{i + 1}</span>
           </div>

@@ -1,140 +1,89 @@
 ---
-import { readFileSync } from 'node:fs';
-import { cresta, ondas } from '../lib/ondas';
-import Boton from './Boton.astro';
+import { ondas } from '../lib/ondas';
 import Marea from './Marea.astro';
 import Ondas from './Ondas.astro';
 
-const mar = ondas('Oceano');
-const ruta = cresta('Oceano');
-const barco = readFileSync('public/Barco Azul sin ola.svg', 'utf8').match(/<g[\s\S]*<\/g>/)![0];
-const inicio = ruta[Math.round(ruta.length * 0.32)];
+const palabras = ['cuaresma', 'studio'];
 const gaviotas = [
   { y: 13, s: 0.9, t: 34, d: -6 },
-  { y: 50, s: 0.55, t: 46, d: -30 },
+  { y: 52, s: 0.55, t: 46, d: -30 },
   { y: 18, s: 0.7, t: 40, d: -22 },
 ];
+let n = 0;
 ---
 <section class="hero" id="inicio">
-  <div class="sol"><Ondas familia="sol" /></div>
-  <div class="nube"><Ondas familia="Nube" /></div>
+  <div class="escena">
+    <div class="sol pulso" style={`--capas:${ondas('sol').capas.length}`}><Ondas familia="sol" /></div>
+    <div class="nube pulso" style={`--capas:${ondas('Nube').capas.length}`}><Ondas familia="Nube" /></div>
 
-  <div class="gaviotas" aria-hidden="true">
-    {gaviotas.map((g) => (
-      <svg viewBox="0 0 40 20" style={`top:${g.y}%;--s:${g.s};--t:${g.t}s;--d:${g.d}s`}>
-        <path class="ala" d="M3,11Q12,3 20,10" /><path class="ala der" d="M20,10Q28,3 37,11" />
-      </svg>
-    ))}
+    <div class="gaviotas" aria-hidden="true">
+      {gaviotas.map((g) => (
+        <svg viewBox="0 0 40 20" style={`top:${g.y}%;--s:${g.s};--t:${g.t}s;--d:${g.d}s`}>
+          <path class="ala" d="M3,11Q12,3 20,10" /><path class="ala der" d="M20,10Q28,3 37,11" />
+        </svg>
+      ))}
+    </div>
+
+    <div class="texto">
+      <div class="titulares">
+        <h1 aria-label="Cuaresma Studio">
+          {palabras.map((p) => (
+            <span class="palabra" aria-hidden="true">
+              {[...p].map((l) => <span class="letra" style={`--l:${n++}`}>{l}</span>)}
+            </span>
+          ))}
+        </h1>
+        <p class="lema">llevándote a <span>puerto seguro</span></p>
+      </div>
+      <p class="oferta">Software a medida y automatizaciones para tu negocio</p>
+      <a class="idea" href="#contacto">
+        <span class="gota pulso"><Ondas familia="botón" tonos={['#e4a760', '#eb9430', '#e18011', '#e05311', '#d04a00']} /></span>
+        Cuéntanos tu idea
+      </a>
+    </div>
+
+    <Ondas familia="Oceano" class="mar" />
+    <Marea tonos={['#1f2973', '#121950', '#050d4d']} />
   </div>
-
-  <div class="texto">
-    <h1><span>cuaresma</span> <span>studio</span></h1>
-    <p>Software a medida y automatizaciones para llevar tu negocio a puerto seguro.</p>
-  </div>
-
-  <svg class="mar" viewBox={mar.viewBox} aria-hidden="true">
-    <g class="onda" style="--i:0">
-      <g id="barco" data-ruta={JSON.stringify(ruta)} transform={`translate(${inicio.join(' ')})`}>
-        <g class="cabeceo"><g transform="translate(-52 -92) scale(.82)" set:html={barco} /></g>
-      </g>
-      <path d={mar.capas[0].d} fill={mar.capas[0].color} />
-    </g>
-    {mar.capas.slice(1).map((c, i) => <path class="onda" style={`--i:${i + 1}`} d={c.d} fill={c.color} />)}
-  </svg>
-
-  <Boton href="#contacto" class="cta">Cuéntanos tu idea</Boton>
-  <Marea tonos={['#1f2973', '#121950', '#050d4d']} />
 </section>
 
-<script>
-  // El barco navega por la cresta: sale solo al cargar y avanza con el scroll.
-  const barco = document.querySelector<SVGGElement>('#barco')!;
-  const ruta: [number, number][] = JSON.parse(barco.dataset.ruta!);
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hero = document.querySelector<HTMLElement>('.hero')!;
-  let actual = quieto ? 0.36 : 0.02;
-  let visible = true;
-  let marco = 0;
-
-  const colocar = (t: number) => {
-    const n = Math.max(1, Math.min(ruta.length - 2, t * (ruta.length - 1)));
-    const i = Math.floor(n);
-    const [a, b, f] = [ruta[i], ruta[i + 1], n - i];
-    const [p, q] = [ruta[Math.max(0, i - 3)], ruta[Math.min(ruta.length - 1, i + 3)]];
-    const giro = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI;
-    barco.setAttribute(
-      'transform',
-      `translate(${a[0] + (b[0] - a[0]) * f} ${a[1] + (b[1] - a[1]) * f}) rotate(${Math.max(-14, Math.min(14, giro * 0.5))})`,
-    );
-  };
-  const mover = () => {
-    marco = 0;
-    const avance = Math.min(1, scrollY / (hero.offsetHeight * 0.75));
-    hero.style.setProperty('--avance', String(avance));
-    const meta = 0.36 + avance * 0.45;
-    actual += (meta - actual) * 0.035;
-    colocar(actual);
-    if (visible && Math.abs(meta - actual) > 0.0005) pedir();
-  };
-  const pedir = () => { marco ||= requestAnimationFrame(mover); };
-
-  colocar(actual);
-  if (!quieto) {
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) pedir(); }).observe(hero);
-    addEventListener('scroll', () => visible && pedir(), { passive: true });
-  }
-</script>
-
 <style>
-  .hero {
-    --avance: 0;
-    position: relative;
-    height: max(100svh, 42rem);
-    overflow: hidden;
-    background: var(--arena);
-    isolation: isolate;
-  }
-  .sol { position: absolute; top: -15vw; left: -13vw; width: 40vw; transform: translateY(calc(var(--avance) * -9rem)); }
-  .nube { position: absolute; top: 13%; right: -7vw; width: 20vw; transform: translateX(calc(var(--avance) * 6rem)); }
+  /* La escena se queda quieta mientras el texto cambia y el barco cruza la cresta. */
+  .hero { --avance: 0; position: relative; height: calc(max(100svh, 43rem) + 65svh); background: var(--arena); }
+  .escena { position: sticky; top: 0; height: max(100svh, 43rem); overflow: hidden; isolation: isolate; }
+
+  .sol { --ritmo: 4.2s; --fuerza: 1.09; --luz: 30%; position: absolute; top: -15vw; left: -13vw; width: 38vw; transform: translateY(calc(var(--avance) * -6rem)); }
+  .nube { --ritmo: 5.5s; --fuerza: 1.05; --luz: 25%; position: absolute; top: 13%; right: -7vw; width: 20vw; transform: translateX(calc(var(--avance) * 4rem)); }
 
   .texto {
     position: absolute;
-    top: clamp(8.25rem, 18.5svh, 14rem);
+    top: clamp(7.25rem, 17svh, 13rem);
     inset-inline: var(--margen);
     z-index: 2;
+    display: grid;
+    justify-items: center;
     text-align: center;
   }
-  h1 {
-    font: clamp(4rem, 9.6vw, 10.5rem)/0.95 var(--font-bushi);
-    color: var(--abismo);
-    white-space: nowrap;
-  }
-  .texto p {
-    max-width: 34rem;
-    margin: 1.4rem auto 0;
-    font-size: clamp(1.1rem, 1.5vw, 1.4rem);
-    line-height: 1.45;
-    text-wrap: balance;
-  }
+  .titulares { display: grid; place-items: center; font-family: var(--font-bushi); }
+  .titulares > * { grid-area: 1 / 1; transition: opacity 0.6s, transform 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  h1 { font-size: clamp(4rem, 9.6vw, 10.5rem); line-height: 0.95; white-space: nowrap; }
+  .letra { display: inline-block; animation: oleaje 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(0.15s + var(--l) * 45ms) both; }
+  @keyframes oleaje { from { opacity: 0; transform: translateY(0.55em) rotate(9deg) scale(0.9); } }
 
-  .mar {
-    position: absolute;
-    top: max(57svh, 28rem);
-    left: 50%;
-    width: max(84vw, 62rem);
-    overflow: visible;
-    translate: -56% 0;
-    transform: translateY(calc(var(--avance) * 5rem));
-  }
-  .cabeceo { scale: 0.58; animation: cabeceo 4.5s ease-in-out infinite alternate; }
-  @keyframes cabeceo { from { transform: rotate(-4deg); } to { transform: rotate(6deg) translateY(4px); } }
+  .lema { font-size: clamp(2.6rem, 6vw, 6.6rem); line-height: 1.05; opacity: 0; transform: translateY(2.5rem) scale(0.95); }
+  .hero:global(.segundo-texto) h1 { opacity: 0; transform: translateY(-2.5rem) scale(0.95); }
+  .hero:global(.segundo-texto) .lema { opacity: 1; transform: none; }
 
-  .hero :global(.cta) {
-    position: absolute;
-    right: clamp(1rem, 6vw, 7rem);
-    bottom: clamp(9rem, 20svh, 13rem);
-    z-index: 3;
-  }
+  .oferta { margin-top: 1.4rem; font-size: clamp(1.4rem, 2.15vw, 2.1rem); font-weight: 550; line-height: 1.3; text-wrap: balance; }
+  .idea { display: inline-flex; align-items: center; gap: 0.75rem; margin-top: 1.1rem; font-size: 1.3rem; font-weight: 700; }
+  .idea { text-decoration: underline transparent 2px; text-underline-offset: 0.35em; transition: text-decoration-color 0.2s; }
+  .idea:hover { text-decoration-color: #d04a00; }
+  .gota { --fuerza: 1.18; width: 2.9rem; }
+  .oferta, .idea { animation: asomar 0.8s 0.85s both; }
+  .idea { animation-delay: 1.05s; }
+  @keyframes asomar { from { opacity: 0; transform: translateY(1rem); } }
+
+  .escena > :global(.mar) { position: absolute; top: max(63svh, 28.5rem); left: 50%; width: max(84vw, 62rem); translate: -56% 0; }
 
   .gaviotas svg {
     position: absolute;
@@ -154,15 +103,16 @@ const gaviotas = [
   @keyframes aleteo-der { from { transform: rotate(24deg); } to { transform: rotate(-18deg); } }
 
   @media (max-width: 47.9rem) {
-    .sol { top: -30vw; left: -28vw; width: 88vw; }
+    .sol { top: -30vw; left: -28vw; width: 84vw; }
     .nube { top: 14%; right: -22vw; width: 44vw; }
-    .texto { top: 24svh; }
+    .texto { top: max(21svh, 9rem); }
     h1 { font-size: min(17.2vw, 7rem); }
-    h1 span { display: block; }
-    .texto p { max-width: 21rem; margin-top: 1rem; }
-    .cabeceo { scale: 1; }
-    .mar { top: max(61svh, 27rem); width: 150vw; translate: -47% 0; }
-    .hero :global(.cta) { right: 0.75rem; bottom: 6rem; width: 9.5rem; }
+    .palabra { display: block; }
+    .gaviotas svg:nth-child(2) { display: none; }
+    .lema { font-size: min(11.6vw, 5rem); }
+    .lema span { display: block; }
+    .oferta { max-width: 21rem; margin-top: 1rem; }
+    .escena > :global(.mar) { top: max(66svh, 30rem); width: 150vw; translate: -47% 0; }
   }
   @media (prefers-reduced-motion: reduce) { .gaviotas svg { left: calc(60% + var(--s) * 20%); } }
 </style>

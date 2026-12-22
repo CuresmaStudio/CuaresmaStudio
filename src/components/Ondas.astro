@@ -12,5 +12,5 @@ const { capas, viewBox } = ondas(familia);
 ---
 <svg class:list={['ondas', clase]} viewBox={viewBox} aria-hidden="true">
   <slot />
-  {capas.map((c, i) => <path class="onda" style={`--i:${i}`} d={c.d} fill={tonos?.[i] ?? c.color} />)}
+  {capas.map((c, i) => <path class="onda" style={`--i:${i};--c:${tonos?.[i] ?? c.color}`} d={c.d} />)}
 </svg>
