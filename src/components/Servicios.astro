@@ -72,7 +72,7 @@ const curva = readFileSync('public/Curva Menú.svg', 'utf8').match(/<g[\s\S]*<\/
             <p>{s.texto}</p>
             <ul>{s.lista.map((l) => <li><svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />{l}</li>)}</ul>
           </div>
-          <Boton href="#contacto" tonos={['#f9f2e9', s.tonos[3], s.tonos[2], s.tonos[0], s.fondo]} class="pedir">Lo quiero</Boton>
+          <Boton href="#contacto" tonos={['#f9f2e9', s.tonos[2], s.fondo]} class="pedir">Lo quiero</Boton>
         </div>
       ))}
     </div>

@@ -5,10 +5,13 @@ interface Props {
   familia: Familia;
   /** Recolorea las capas, de la más grande a la más pequeña. */
   tonos?: string[];
+  /** Capas que se dibujan (0 es la más grande). Por defecto, todas. */
+  elegidas?: number[];
   class?: string;
 }
-const { familia, tonos, class: clase } = Astro.props;
-const { capas, viewBox } = ondas(familia);
+const { familia, tonos, elegidas, class: clase } = Astro.props;
+const { capas: todas, viewBox } = ondas(familia);
+const capas = elegidas ? elegidas.map((i) => todas[i]) : todas;
 ---
 <svg class:list={['ondas', clase]} viewBox={viewBox} aria-hidden="true">
   <slot />

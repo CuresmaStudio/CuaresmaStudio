@@ -23,6 +23,7 @@ const temas = {
 } as const;
 const t = temas[tema];
 const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Completo.svg`;
+const flecha = 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5';
 ---
 <article class="postal" id={`postal-${id}`}>
   <div class="hoja">
@@ -33,6 +34,10 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
         <div class:list={['dibujo', t.familia]} style={`background:${t.fondo};color:${t.letra}`}><Ondas familia={t.familia} tonos={t.tonos && [...t.tonos]} /><strong>{backtitle}</strong></div>
       )}
       <h3>{title}</h3>
+      <button class="girar pulso" style="--capas:3" type="button" aria-label={`Ver el reverso de la postal de ${backtitle}`}>
+        <Ondas familia="botón" elegidas={[0, 2, 4]} tonos={['#e9e3d3', '#f3eee2', '#fffdf8']} />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={flecha} /></svg>
+      </button>
     </div>
     <div class="cara dorso" inert>
       <div class="mensaje">
@@ -44,23 +49,24 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
         <div class="estampilla"><img src={barco} alt="" width="132" height="141" /><span>{stamp}</span></div>
         {link ? <a href={link}>{linkText}</a> : <><i /><i /><i /></>}
       </div>
+      <button class="girar pulso" style="--capas:3" type="button" aria-label={`Volver al frente de la postal de ${backtitle}`}>
+        <Ondas familia="botón" elegidas={[0, 2, 4]} tonos={['#e9e3d3', '#f3eee2', '#fffdf8']} />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={flecha} /></svg>
+      </button>
     </div>
   </div>
-  <button class="girar pulso" type="button" aria-pressed="false" aria-label={`Girar la postal de ${backtitle}`}>
-    <Ondas familia="botón" tonos={['#e9e3d3', '#efe9db', '#f3eee2', '#f7f2e8', '#fffdf8']} />
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5" /></svg>
-  </button>
 </article>
 
 <script>
   document.querySelectorAll<HTMLElement>('.postal').forEach((postal) => {
-    const boton = postal.querySelector<HTMLButtonElement>('.girar')!;
     const [frente, dorso] = postal.querySelectorAll<HTMLElement>('.cara');
     const girar = () => {
       const vuelta = postal.classList.toggle('vuelta');
-      boton.setAttribute('aria-pressed', String(vuelta));
+      const conFoco = document.activeElement?.closest('.girar') && postal.contains(document.activeElement);
       frente.inert = vuelta;
       dorso.inert = !vuelta;
+      // Cada cara lleva su botón: el foco pasa al que queda a la vista.
+      if (conFoco) (vuelta ? dorso : frente).querySelector<HTMLElement>('.girar')!.focus({ preventScroll: true });
     };
     postal.addEventListener('postal:frente', () => postal.classList.contains('vuelta') && girar());
     postal.addEventListener('click', (e) => {
@@ -78,6 +84,7 @@ const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Comp
   }
   .vuelta .hoja { transform: rotateY(180deg); }
   .cara {
+    position: relative;
     grid-area: 1 / 1;
     min-width: 0;
     background: #fffdf8;
