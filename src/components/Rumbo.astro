@@ -54,15 +54,15 @@ const mapas = [
     sondas: [[235, 330, 12], [470, 78, 18], [590, 392, 24], [965, 430, 31], [420, 262, 9], [1020, 78, 42], [205, 655, 15], [800, 300, 22], [930, 668, 36], [430, 640, 27]],
   },
   {
-    clase: 'vertical', w: 360, h: 1240, bruma: 3, mella: 15, rosa: [292, 930], papel: papelVertical.src,
+    clase: 'vertical', w: 360, h: 900, bruma: 3, mella: 15, rosa: [302, 650], papel: papelVertical.src,
     tierras: [
-      [[360, 262], [330, 280], [318, 322], [338, 362], [360, 372]],
-      [[0, 575], [34, 592], [46, 632], [26, 668], [0, 676]],
-      [[80, 1240], [125, 1206], [195, 1214], [245, 1186], [292, 1210], [320, 1240]],
+      [[360, 190], [332, 205], [320, 235], [338, 265], [360, 272]],
+      [[0, 418], [34, 430], [44, 458], [26, 484], [0, 490]],
+      [[80, 900], [125, 872], [195, 879], [245, 858], [292, 876], [320, 900]],
     ],
-    islotes: [[118, 330, 13, 8], [215, 655, 10, 6]],
-    ruta: 'M80,194C74,290 150,270 190,305S282,330 280,392M280,538C280,610 210,580 170,615S80,640 80,716M80,834C78,915 150,890 190,925S282,950 280,1014',
-    sondas: [[250, 262, 12], [62, 322, 18], [110, 590, 15], [60, 945, 31], [140, 968, 27], [225, 50, 9], [285, 690, 24]],
+    islotes: [[108, 238, 13, 8], [212, 488, 10, 6]],
+    ruta: 'M80,150C76,205 140,200 185,222S280,240 280,284M280,392C280,440 215,430 172,450S80,470 80,522M80,600C78,655 140,650 185,672S280,690 280,736',
+    sondas: [[250, 200, 12], [52, 226, 18], [112, 428, 15], [52, 694, 31], [135, 706, 27], [225, 38, 9]],
   },
 ] satisfies { clase: string; w: number; h: number; bruma: number; mella: number; rosa: P; papel: string; tierras: P[][]; islotes: number[][]; ruta: string; sondas: number[][] }[];
 
@@ -209,15 +209,15 @@ const romanos = ['I', 'II', 'III', 'IV'];
     .apaisado { display: none; }
     ol { display: grid; grid-auto-rows: 1fr; }
     /* Cada etapa ocupa un cuarto de la hoja, igual que en el dibujo. */
-    li { display: grid; grid-template-columns: 31% 1fr; column-gap: 5%; align-items: center; min-height: 19.4rem; padding-inline: 6% 7%; }
+    li { display: grid; grid-template-columns: 31% 1fr; column-gap: 5%; align-items: center; min-height: clamp(13.5rem, 36vw, 19rem); padding-inline: 6% 7%; }
     li:nth-child(even) { grid-template-columns: 1fr 31%; padding-inline: 8% 6%; }
     li:nth-child(even) .escena-paso { order: 1; }
-    .escena-paso { width: 100%; }
+    .escena-paso { width: min(100%, 7.5rem); margin-inline: auto; }
     li:nth-child(2) .escena-paso { width: 84%; }
     h3 { font-size: min(4.7vw, 1.6rem); }
     .texto-paso p { font-size: 1rem; line-height: 1.45; }
-    .rosa { left: 81.1%; top: 75%; width: 5.4rem; }
-    .galeon { left: 80%; top: 50.6%; width: 5.4rem; }
+    .rosa { left: 83.9%; top: 72.2%; width: clamp(4.1rem, 12vw, 6rem); }
+    .galeon { left: 81.5%; top: 52.6%; width: clamp(4.4rem, 12vw, 6rem); }
   }
   @media (min-width: 68rem) {
     .vertical { display: none; }
