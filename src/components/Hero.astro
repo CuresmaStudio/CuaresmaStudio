@@ -27,14 +27,16 @@ let n = 0;
     </div>
 
     <div class="texto">
-      <h1 aria-label="Cuaresma Estudio">
-        {palabras.map((p) => (
-          <span class="palabra" aria-hidden="true">
-            {[...p].map((l) => <span class="letra" style={`--l:${n++}`}>{l}</span>)}
-          </span>
-        ))}
-      </h1>
-      <p class="lema">llevándote a puerto seguro</p>
+      <div class="titulares">
+        <h1 aria-label="Cuaresma Estudio">
+          {palabras.map((p) => (
+            <span class="palabra" aria-hidden="true">
+              {[...p].map((l) => <span class="letra" style={`--l:${n++}`}>{l}</span>)}
+            </span>
+          ))}
+        </h1>
+        <p class="lema">llevándote a <span>puerto seguro</span></p>
+      </div>
       <p class="oferta">Software a medida y automatizaciones para tu negocio</p>
       <a class="idea" href="#contacto">
         {tonosIdea.map((c, i) => <i class="piedra" style={`--i:${i};--c:${c}`} />)}
@@ -50,27 +52,31 @@ let n = 0;
 </section>
 
 <style>
-  .hero { --avance: 0; background: var(--arena); }
-  .escena { position: relative; height: max(100svh, 45rem); overflow: hidden; isolation: isolate; }
+  /* Pausa muy breve: el lema entra con el primer gesto de scroll y da tiempo a leerlo. */
+  .hero { --avance: 0; --escena: max(100svh, 45rem); height: calc(var(--escena) + 28svh); background: var(--arena); }
+  .escena { position: sticky; top: 0; height: var(--escena); overflow: hidden; isolation: isolate; }
 
   .sol { --ritmo: 4.2s; --fuerza: 1.12; --luz: 0%; position: absolute; top: -15vw; left: -13vw; width: 38vw; transform: translateY(calc(var(--avance) * -6rem)); }
   .nube { --ritmo: 5.5s; --fuerza: 1.05; --luz: 25%; position: absolute; top: 13%; right: -7vw; width: 20vw; transform: translateX(calc(var(--avance) * 4rem)); }
 
   .texto {
     position: absolute;
-    top: clamp(5.5rem, 12.5svh, 10rem);
+    top: clamp(6rem, 15svh, 12rem);
     inset-inline: var(--margen);
     z-index: 2;
     display: grid;
     justify-items: center;
     text-align: center;
   }
+  .titulares { display: grid; place-items: center; }
+  .titulares > * { grid-area: 1 / 1; transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
   h1 { font-family: var(--font-bushi); font-size: clamp(4rem, min(9.4vw, 15.5svh), 10.5rem); line-height: 0.95; white-space: nowrap; }
   .letra { display: inline-block; animation: oleaje 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(0.15s + var(--l) * 45ms) both; }
   @keyframes oleaje { from { opacity: 0; transform: translateY(0.55em) rotate(9deg) scale(0.9); } }
 
-
-  .lema { margin-top: 0.9rem; font: clamp(2.2rem, min(3.9vw, 6.4svh), 4.2rem)/1.1 var(--font-bushi); }
+  .lema { font: clamp(2.6rem, min(6.4vw, 11.5svh), 7rem)/1.05 var(--font-bushi); opacity: 0; transform: translateY(2.5rem) scale(0.95); }
+  .hero:global(.segundo-texto) h1 { opacity: 0; transform: translateY(-2.5rem) scale(0.95); }
+  .hero:global(.segundo-texto) .lema { opacity: 1; transform: none; }
   .oferta { margin-top: 0.9rem; font-size: clamp(1.3rem, 1.8vw, 1.8rem); font-weight: 550; line-height: 1.3; text-wrap: balance; }
   .idea { position: relative; display: grid; place-items: center; min-width: 17.5rem; height: 5.6rem; margin-top: 1rem; color: var(--papel); font-size: 1.3rem; font-weight: 750; }
   .idea > span { position: relative; translate: 0 -1px; }
@@ -91,8 +97,7 @@ let n = 0;
     0%, 70%, 100% { transform: scale(1); background: var(--c); }
     28% { transform: scale(var(--fuerza, 1.06)); background: color-mix(in oklab, var(--c), white var(--luz, 34%)); }
   }
-  .lema, .oferta, .idea { animation: asomar 0.8s 0.85s both; }
-  .lema { animation-delay: 0.65s; }
+  .oferta, .idea { animation: asomar 0.8s 0.85s both; }
   .idea { animation-delay: 1.05s; }
   @keyframes asomar { from { opacity: 0; transform: translateY(1rem); } }
 
@@ -116,14 +121,15 @@ let n = 0;
   @keyframes aleteo-der { from { transform: rotate(24deg); } to { transform: rotate(-18deg); } }
 
   @media (max-width: 47.9rem) {
-    .escena { height: max(100svh, 46rem); }
+    .hero { --escena: max(100svh, 46rem); }
     .sol { top: -30vw; left: -28vw; width: 84vw; }
     .nube { top: 14%; right: -22vw; width: 44vw; }
     .texto { top: max(18svh, 7.5rem); }
     h1 { font-size: min(17.2vw, 7rem); }
     .palabra { display: block; }
     .gaviotas svg:nth-child(2) { display: none; }
-    .lema { margin-top: 1rem; font-size: min(6.7vw, 3rem); }
+    .lema { font-size: min(12vw, 5.2rem); }
+    .lema span { display: block; }
     .oferta { max-width: 18rem; margin-top: 0.8rem; font-size: 1.2rem; }
     .escena > :global(.mar) { top: max(69svh, 33rem); width: 165vw; translate: -62% 0; }
   }

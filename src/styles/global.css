@@ -78,7 +78,7 @@ section[id] { scroll-margin-top: 1rem; }
 .boton > span { position: relative; max-width: 5.6rem; font-weight: 750; font-size: 1.0625rem; line-height: 1.2; text-align: center; translate: 0 -2px; }
 
 /* Marea: el paso de un color a otro entre secciones. */
-.marea { position: relative; overflow: hidden; height: clamp(calc(var(--alto) * 0.6), 22vw, var(--alto)); margin-bottom: -1px; pointer-events: none; }
+.marea { position: relative; overflow: hidden; height: clamp(calc(var(--alto) * 0.38), 13vw, calc(var(--alto) * 0.6)); margin-bottom: -1px; pointer-events: none; }
 /* Un svg por tono: así el desplazamiento lo hace la GPU sin repintar. */
 .marea svg { position: absolute; left: 0; top: 0; width: max(200%, 120rem); height: 100%; will-change: transform; animation: marea var(--t) linear infinite; }
 .marea svg:nth-child(even) { animation-direction: reverse; }

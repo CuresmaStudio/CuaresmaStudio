@@ -109,9 +109,9 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
 
 <style>
   .trabajos { background: var(--papel); overflow-x: clip; }
-  .ancho { padding-block: clamp(3rem, 6vw, 5rem); }
+  .ancho { padding-block: clamp(1.5rem, 2.5vw, 2.25rem) clamp(1.75rem, 3vw, 2.75rem); }
   .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
-  .carrusel { margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .carrusel { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 
   /* Móvil y tableta: tira que se desliza con el dedo. */
   @media (max-width: 61.9rem) {

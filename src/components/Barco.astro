@@ -115,7 +115,8 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
 
   const pintar = () => {
     const [w, h] = [innerWidth, innerHeight];
-    const inicioBase = h * 0.35;
+    const pausa = hero.offsetHeight - escena.offsetHeight;
+    const inicioBase = pausa + h * 0.3;
     const bajada = suave(limitar((scrollY - inicioBase) / (h * 0.35)));
     const ahora = performance.now();
     const paso = Math.min(0.1, (ahora - antes) / 1000);
@@ -124,6 +125,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
     ultimoScroll = scrollY;
 
     if (seMovio) {
+      hero.classList.toggle('segundo-texto', scrollY > 24);
       hero.style.setProperty('--avance', String(limitar(scrollY / hero.offsetHeight)));
       travesia.style.setProperty('--agua', String(bajada));
       const m = menu.getBoundingClientRect();
@@ -141,7 +143,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
       }
       const avance = quieto ? 0 : limitar((reloj - 0.8) / (VUELTA - 0.8));
       const emerge = quieto ? 1 : suave(limitar(reloj / 1.5));
-      const sumerge = suave(limitar((scrollY / h - 0.1) / 0.28));
+      const sumerge = suave(limitar(((scrollY - pausa) / h - 0.05) / 0.28));
       deOla.navegar(entre(w * 0.12, w + 90, avance), (x) => Math.min(o(x), a(x)) - arriba, Math.max(1 - emerge, sumerge) * 120);
     }
     if (bajada > 0) {

@@ -22,24 +22,28 @@ type P = [number, number];
 const n = (v: number) => Math.round(v * 10) / 10;
 const azar = (k: number) => { const v = Math.sin(k * 127.1) * 43758.5; return v - Math.floor(v); };
 
-/** Hoja de bordes rasgados, metida `m` unidades. */
-function hoja(w: number, h: number, m: number, semilla: number) {
-  const lados: [P, P][] = [[[m, m], [w - m, m]], [[w - m, m], [w - m, h - m]], [[w - m, h - m], [m, h - m]], [[m, h - m], [m, m]]];
+/** Hoja gastada: margen `m` y mordiscos de hasta `mella` unidades, grandes y pequeños, sin repetirse. */
+function hoja(w: number, h: number, m: number, mella: number, semilla: number) {
   let k = semilla;
-  const puntos = lados.flatMap(([a, b]) => {
-    const pasos = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 11);
-    return Array.from({ length: pasos }, (_, i): P => {
-      const t = i / pasos;
-      const r = () => (azar(++k) - 0.5) * 4 + Math.sin(k * 0.37) * 2.2;
-      return [n(a[0] + (b[0] - a[0]) * t + r()), n(a[1] + (b[1] - a[1]) * t + r())];
+  const esquinas: P[] = [[0, 0], [w, 0], [w, h], [0, h]];
+  const contorno = esquinas.flatMap((a, i): P[] => {
+    const b = esquinas[(i + 1) % 4];
+    const largo = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [ux, uy] = [(b[0] - a[0]) / largo, (b[1] - a[1]) / largo];
+    const tramos = Math.max(4, Math.round(largo / (mella * 2.3)));
+    return Array.from({ length: tramos }, (_, j): P => {
+      const t = j === 0 ? 0 : ((j + (azar(++k) - 0.5) * 0.7) / tramos) * largo;
+      const hondo = m + azar(++k) ** 1.7 * mella; // la mayoría leves, alguno profundo
+      // La normal hacia dentro es (-uy, ux); la esquina se redondea entrando por los dos lados.
+      return [a[0] + ux * (t + (j ? 0 : hondo)) - uy * hondo, a[1] + uy * (t + (j ? 0 : hondo)) + ux * hondo];
     });
   });
-  return `M${puntos.join('L')}Z`;
+  return `M${quebrar([...contorno, contorno[0]], semilla * 7, 0.26, 4).join('L')}Z`;
 }
 
 const mapas = [
   {
-    clase: 'apaisado', w: 1200, h: 720, bruma: 13, rosa: [1064, 330], papel: papel.src,
+    clase: 'apaisado', w: 1200, h: 720, bruma: 5, mella: 34, rosa: [1064, 330], papel: papel.src,
     tierras: [
       [[1085, 0], [1104, 60], [1140, 105], [1128, 165], [1165, 205], [1200, 215]],
       [[0, 290], [52, 312], [78, 372], [50, 428], [0, 446]],
@@ -50,7 +54,7 @@ const mapas = [
     sondas: [[235, 330, 12], [470, 78, 18], [590, 392, 24], [965, 430, 31], [420, 262, 9], [1020, 78, 42], [205, 655, 15], [800, 300, 22], [930, 668, 36], [430, 640, 27]],
   },
   {
-    clase: 'vertical', w: 360, h: 1240, bruma: 7, rosa: [292, 930], papel: papelVertical.src,
+    clase: 'vertical', w: 360, h: 1240, bruma: 3, mella: 15, rosa: [292, 930], papel: papelVertical.src,
     tierras: [
       [[360, 262], [330, 280], [318, 322], [338, 362], [360, 372]],
       [[0, 575], [34, 592], [46, 632], [26, 668], [0, 676]],
@@ -60,7 +64,7 @@ const mapas = [
     ruta: 'M80,194C74,290 150,270 190,305S282,330 280,392M280,538C280,610 210,580 170,615S80,640 80,716M80,834C78,915 150,890 190,925S282,950 280,1014',
     sondas: [[250, 262, 12], [62, 322, 18], [110, 590, 15], [60, 945, 31], [140, 968, 27], [225, 50, 9], [285, 690, 24]],
   },
-] satisfies { clase: string; w: number; h: number; bruma: number; rosa: P; papel: string; tierras: P[][]; islotes: number[][]; ruta: string; sondas: number[][] }[];
+] satisfies { clase: string; w: number; h: number; bruma: number; mella: number; rosa: P; papel: string; tierras: P[][]; islotes: number[][]; ruta: string; sondas: number[][] }[];
 
 /** Quiebra una línea por mitades, hasta que parece una costa levantada a mano. */
 function quebrar(linea: P[], semilla: number, rugosidad = 0.2, vueltas = 4): P[] {
@@ -112,7 +116,7 @@ const romanos = ['I', 'II', 'III', 'IV'];
             {/* El papel y las costas se desvanecen hacia el fondo, sin borde. */}
             <filter id={`bruma-${k}`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={m.bruma} /></filter>
             <mask id={`hoja-${k}`} maskUnits="userSpaceOnUse" x="0" y="0" width={m.w} height={m.h}>
-              <path d={hoja(m.w, m.h, m.bruma * 2.1, 3)} fill="#fff" filter={`url(#bruma-${k})`} />
+              <path d={hoja(m.w, m.h, m.bruma * 3.4, m.mella, 8)} fill="#fff" filter={`url(#bruma-${k})`} />
             </mask>
             <g mask={`url(#hoja-${k})`}>
               <image href={m.papel} width={m.w} height={m.h} preserveAspectRatio="none" />
@@ -176,10 +180,10 @@ const romanos = ['I', 'II', 'III', 'IV'];
 
 <style>
   .rumbo { background: #eb9430; overflow-x: clip; }
-  .ancho { padding-block: clamp(3rem, 6vw, 5.5rem) clamp(3rem, 5vw, 5rem); }
+  .ancho { padding-block: clamp(1.5rem, 2.5vw, 2.25rem) clamp(1rem, 2vw, 1.75rem); }
   .entrada { margin-top: 1rem; font-size: clamp(1.1rem, 1.4vw, 1.3rem); }
 
-  .mapa { --tinta: #2b1c12; position: relative; margin-top: clamp(2rem, 3.5vw, 3.5rem); }
+  .mapa { --tinta: #2b1c12; position: relative; margin-top: clamp(1rem, 1.6vw, 1.5rem); }
   .fondo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
   .fondo path { vector-effect: non-scaling-stroke; }
   .fondo :is(path, rect) { stroke-linejoin: round; }
