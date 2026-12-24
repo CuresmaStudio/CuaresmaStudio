@@ -2,17 +2,23 @@
 import { readFileSync } from 'node:fs';
 import { enlaces } from '../data/sitio';
 import { banda } from '../lib/ondas';
+import { ancla, base } from '../lib/rutas';
 
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const curva = readFileSync('public/Curva Menú.svg', 'utf8')
   .match(/<g[\s\S]*<\/g>/)![0]
   .replace('stroke:white', 'stroke:currentColor');
+interface Props {
+  /** Logo en tinta oscura, para cabeceras claras. */
+  logoOscuro?: boolean;
+}
+const { logoOscuro = false } = Astro.props;
+const silueta = `mask:url("${encodeURI(`${base}Barco Blanco Completo.svg`)}") center/contain no-repeat;background:var(--abismo)`;
 // La más clara va delante y cae primero; las oscuras la alcanzan.
 const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
 ---
 <header class="cabecera">
   <a class="logo" href={base} aria-label="Cuaresma Estudio, inicio">
-    <img src={`${base}Barco Blanco Completo.svg`} alt="" width="132" height="141" />
+    {logoOscuro ? <span class="silueta" style={silueta} /> : <img src={`${base}Barco Blanco Completo.svg`} alt="" width="132" height="141" />}
   </a>
 </header>
 
@@ -32,7 +38,7 @@ const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
     {[0, 1, 2].map(() => <svg viewBox="0 0 24 6" aria-hidden="true" set:html={curva} />)}
   </button>
   <nav aria-label="Principal">
-    {enlaces.map((e, i) => <a href={e.href} style={`--i:${i}`}>{e.texto}</a>)}
+    {enlaces.map((e, i) => <a href={ancla(e.href, Astro.url.pathname)} style={`--i:${i}`}>{e.texto}</a>)}
   </nav>
 </dialog>
 
@@ -66,7 +72,7 @@ const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
 <style>
   .cabecera { position: absolute; inset: 0 0 auto; z-index: 10; padding: clamp(1rem, 2.2vw, 2rem) var(--margen); pointer-events: none; }
   .logo { display: inline-block; pointer-events: auto; }
-  .logo img { width: clamp(2.6rem, 3.8vw, 3.5rem); height: auto; }
+  .logo > * { display: block; width: clamp(2.6rem, 3.8vw, 3.5rem); height: auto; aspect-ratio: 132 / 141; }
 
   .olas {
     position: fixed;
@@ -135,7 +141,7 @@ const olas = ['#76b4d2', '#3a91bb', '#4c5ac2', '#303fad', '#223096', '#1f2973'];
 
   /* En móvil el dibujo es menor, pero la zona de toque se mantiene. */
   @media (max-width: 47.9rem) {
-    .logo img { width: 1.95rem; }
+    .logo > * { width: 1.95rem; }
     .olas { top: 0.7rem; right: calc(var(--margen) - 0.8rem); gap: 2px; padding: 0.95rem 0.8rem; }
   }
 </style>

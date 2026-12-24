@@ -1,0 +1,33 @@
+---
+// Una barra cargada con discos de los tonos del mar.
+const discos = [
+  { x: 118, a: 40, h: 336, c: '#050d4d' }, { x: 82, a: 33, h: 290, c: '#223096' }, { x: 52, a: 27, h: 236, c: '#303fad' },
+  { x: 27, a: 22, h: 178, c: '#4c5ac2' }, { x: 6, a: 18, h: 122, c: '#3a91bb' },
+];
+---
+<svg class="barra" viewBox="0 0 640 380" role="img" aria-label="Ilustración: una barra de pesas con discos en tonos de azul">
+  <ellipse class="sombra" cx="320" cy="368" rx="235" ry="9" />
+  <g class="peso">
+    <rect x="-14" y="182" width="668" height="16" rx="8" fill="#d04a00" />
+    <path d="M232 190h54M354 190h54" stroke="#8f2f00" stroke-width="16" stroke-dasharray="3 4" />
+    {[false, true].map((espejo) => (
+      <g transform={espejo ? 'translate(640 0) scale(-1 1)' : undefined}>
+        {discos.map((d) => (
+          <Fragment>
+            <rect x={d.x} y={190 - d.h / 2} width={d.a} height={d.h} rx={d.a * 0.42} fill={d.c} />
+            <rect x={d.x + d.a * 0.2} y={190 - d.h / 2 + 14} width={d.a * 0.16} height={d.h - 28} rx="3" fill="#f9f2e9" opacity=".22" />
+          </Fragment>
+        ))}
+        <rect x="162" y="168" width="20" height="44" rx="6" fill="#8f2f00" />
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .barra { display: block; width: 100%; overflow: visible; }
+  .peso { transform-origin: 320px 190px; animation: levantar 5s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+  .sombra { fill: #b99a5b; opacity: 0.4; transform-origin: 320px 368px; animation: sombra 5s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+  @keyframes levantar { 0%, 12%, 88%, 100% { transform: none; } 45%, 60% { transform: translateY(-34px) rotate(-1.2deg); } }
+  @keyframes sombra { 0%, 12%, 88%, 100% { transform: none; } 45%, 60% { transform: scaleX(0.8); opacity: 0.22; } }
+</style>

@@ -1,0 +1,84 @@
+---
+const contenidos = [
+  { id: 'menu', nombre: 'Menú', negocio: 'La Esquina', grupos: [
+    { t: 'Para empezar', l: [['Croquetas de la casa', '4.50'], ['Tostones rellenos', '5.00']] },
+    { t: 'De la cocina', l: [['Ropa vieja con arroz', '9.50'], ['Pescado al mojo', '11.00']] },
+    { t: 'Para el final', l: [['Flan de coco', '3.50']] },
+  ] },
+  { id: 'productos', nombre: 'Productos', negocio: 'Taller Salitre', grupos: [
+    { t: 'Para la casa', l: [['Vela de cera de abeja', '8.00'], ['Cuenco de barro', '14.00']] },
+    { t: 'Para llevar', l: [['Bolso de yute', '18.00'], ['Libreta cosida a mano', '6.50']] },
+    { t: 'De temporada', l: [['Jabón de miel', '4.00']] },
+  ] },
+];
+const estilos = [{ id: 'clasico', nombre: 'Clásico' }, { id: 'tropical', nombre: 'Tropical' }, { id: 'nocturno', nombre: 'Nocturno' }];
+---
+<div class="demo">
+  <div class="mandos">
+    <fieldset>
+      <legend>Contenido</legend>
+      {contenidos.map((c, i) => <label><input type="radio" name="contenido" value={c.id} checked={i === 0} /><span>{c.nombre}</span></label>)}
+    </fieldset>
+    <fieldset>
+      <legend>Estilo</legend>
+      {estilos.map((e, i) => <label><input type="radio" name="estilo" value={e.id} checked={i === 0} /><span>{e.nombre}</span></label>)}
+    </fieldset>
+  </div>
+  <div class="hoja">
+    {contenidos.map((c) => (
+      <div class={`cont ${c.id}`}>
+        <p class="negocio">{c.negocio}</p>
+        {c.grupos.map((g) => (
+          <div class="grupo">
+            <p class="tramo">{g.t}</p>
+            <ul>{g.l.map(([n, p]) => <li><span>{n}</span><i /><b>{p}</b></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+  <p class="aviso">Ejemplo ilustrativo, con negocios inventados.</p>
+</div>
+
+<style>
+  .demo { display: grid; justify-items: center; gap: 1.25rem; }
+  .mandos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem 2rem; }
+  fieldset { display: flex; align-items: center; gap: 0.4rem; }
+  legend { float: left; margin-right: 0.4rem; font-weight: 700; }
+  input { position: absolute; opacity: 0; }
+  label span { display: block; padding: 0.55rem 0.9rem; border: 1.5px solid #d98482; border-radius: 1.2rem 1rem 1.25rem 0.9rem; cursor: pointer; transition: background 0.2s, color 0.2s; }
+  label :not(:checked) + span:hover { background: #a02c3b; }
+  :checked + span { background: var(--papel); border-color: var(--papel); color: #6e0718; font-weight: 700; }
+  :focus-visible + span { outline: 3px solid #eb9430; outline-offset: 3px; }
+
+  .hoja {
+    --h: #fffdf8; --l: #2b1c12; --a: #8f2f00; --f: Georgia, "Times New Roman", serif;
+    display: grid;
+    width: min(100%, 25rem);
+    padding: 2.1rem 2rem 2.3rem;
+    background: var(--h);
+    color: var(--l);
+    font-family: var(--f);
+    box-shadow: 0 2rem 3.5rem -1.5rem rgb(0 0 0 / 0.6);
+    rotate: 1.2deg;
+    transition: background 0.45s, color 0.45s, border-radius 0.45s;
+  }
+  .cont { grid-area: 1 / 1; transition: opacity 0.3s, visibility 0.3s; }
+  .negocio { padding-bottom: 1rem; border-bottom: 1px solid currentColor; font-size: 2rem; line-height: 1.1; text-align: center; }
+  .grupo { margin-top: 1.25rem; }
+  .tramo { color: var(--a); font-weight: 700; }
+  li { display: flex; align-items: baseline; gap: 0.5rem; padding-top: 0.45rem; }
+  li i { flex: 1; border-bottom: 1.5px dotted currentColor; opacity: 0.45; }
+  li b { font-variant-numeric: tabular-nums; }
+
+  .demo:has([value='menu']:checked) .productos, .demo:has([value='productos']:checked) .menu { opacity: 0; visibility: hidden; }
+  .demo:has([value='tropical']:checked) .hoja { --h: #f2b04c; --l: #0d3f41; --a: #a32a10; --f: var(--font-sans); border-radius: 2.6rem 2rem 2.8rem 1.8rem; }
+  .demo:has([value='tropical']:checked) :is(.negocio, .tramo) { font-family: var(--font-bushi); font-weight: 400; }
+  .demo:has([value='tropical']:checked) .negocio { border-bottom: 0; padding-bottom: 0; text-align: left; font-size: 2.4rem; }
+  .demo:has([value='tropical']:checked) li i { border: 0; }
+  .demo:has([value='nocturno']:checked) .hoja { --h: #0b1030; --l: #f0e7c3; --a: #76b4d2; --f: var(--font-sans); }
+  .demo:has([value='nocturno']:checked) :is(.negocio, .tramo) { font-family: var(--font-veneer); font-weight: 400; }
+  .demo:has([value='nocturno']:checked) .negocio { font-size: 2.7rem; }
+  .demo:has([value='nocturno']:checked) li i { border-bottom-style: solid; border-bottom-width: 1px; opacity: 0.2; }
+  .aviso { font-size: 0.95rem; }
+</style>

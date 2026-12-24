@@ -12,8 +12,15 @@ const postals = defineCollection({
       image: image().optional(),
       stamp: z.string(),
       footer: z.string().default('Edición especial · Cuaresma Estudio'),
+      /** Descripción breve: reverso de la postal y cabecera de la página. */
+      resumen: z.string(),
+      /** Web real del proyecto. Sin ella no se muestra el enlace. */
       link: z.string().optional(),
-      linkText: z.string().default('Visitar el sitio'),
+      linkText: z.string().default('Visitar la web'),
+      /** false: la postal no tiene página propia en /proyectos/. */
+      pagina: z.boolean().default(true),
+      tipo: z.string().optional(),
+      puntos: z.array(z.object({ t: z.string(), p: z.string() })).default([]),
       /** Colores de la ilustración cuando no hay imagen. */
       tema: z.enum(['mar', 'carmin', 'jade', 'sol']).default('mar'),
       order: z.number().default(99),

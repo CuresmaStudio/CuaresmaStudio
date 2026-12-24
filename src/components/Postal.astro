@@ -1,5 +1,7 @@
 ---
 import { Image } from 'astro:assets';
+import { base } from '../lib/rutas';
+import { temas } from '../lib/temas';
 import Ondas from './Ondas.astro';
 
 interface Props {
@@ -8,21 +10,17 @@ interface Props {
   backtitle: string;
   image?: ImageMetadata;
   stamp: string;
-  message?: string;
+  resumen: string;
+  pagina: boolean;
   link?: string;
   linkText: string;
   tema: 'mar' | 'carmin' | 'jade' | 'sol';
   footer: string;
 }
-const { id, title, backtitle, image, stamp, message, link, linkText, tema, footer } = Astro.props;
-const temas = {
-  mar: { fondo: '#e5d595', letra: '#d04a00', familia: 'Oceano', tonos: undefined },
-  carmin: { fondo: '#6e0718', letra: '#f9f2e9', familia: 'sol', tonos: ['#851426', '#a02c3b', '#bd5058', '#d98482'] },
-  jade: { fondo: '#86bfbb', letra: '#0d3f41', familia: 'Oceano', tonos: ['#6fb0ad', '#56a09f', '#439291', '#328385', '#287779', '#216b6d', '#17595b', '#0d3f41'] },
-  sol: { fondo: '#050d4d', letra: '#f9f2e9', familia: 'sol', tonos: undefined },
-} as const;
+const { id, title, backtitle, image, stamp, resumen, pagina, link, linkText, tema, footer } = Astro.props;
 const t = temas[tema];
-const barco = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}Barco Blanco Completo.svg`;
+const fuera = link?.startsWith('http');
+const barco = `${base}Barco Blanco Completo.svg`;
 const flecha = 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5';
 ---
 <article class="postal" id={`postal-${id}`}>
@@ -42,12 +40,15 @@ const flecha = 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 1
     <div class="cara dorso" inert>
       <div class="mensaje">
         <p class="nombre">{backtitle}</p>
-        <p class="nota">{message}</p>
+        <p class="nota">{resumen}</p>
         <p class="pie">{footer}</p>
       </div>
       <div class="direccion">
         <div class="estampilla"><img src={barco} alt="" width="132" height="141" /><span>{stamp}</span></div>
-        {link ? <a href={link}>{linkText}</a> : <><i /><i /><i /></>}
+        <div class="enlaces">
+          {pagina && <a class="mas" href={`${base}proyectos/${id}/`} aria-label={`Saber más de ${backtitle}`}>Saber más</a>}
+          {link && <a class:list={[pagina ? 'visitar' : 'mas']} href={link} target={fuera ? '_blank' : undefined} rel={fuera ? 'noopener' : undefined}>{linkText}{fuera && <span aria-hidden="true"> ↗</span>}</a>}
+        </div>
       </div>
       <button class="girar pulso" style="--capas:3" type="button" aria-label={`Volver al frente de la postal de ${backtitle}`}>
         <Ondas familia="botón" elegidas={[0, 2, 4]} tonos={['#e9e3d3', '#f3eee2', '#fffdf8']} />
@@ -116,12 +117,25 @@ const flecha = 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 1
   .estampilla { align-self: end; display: grid; justify-items: center; gap: 0.35rem; padding: 0.6rem 0.7rem 0.45rem; background: #d04a00; color: #fff; outline: 2px dashed #d04a00; outline-offset: 3px; }
   .estampilla img { width: 2.2rem; height: auto; }
   .estampilla span { font: 0.95rem/1 var(--font-veneer); }
-  .direccion a { margin-top: auto; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
-  .direccion i { height: 1px; margin-top: clamp(1.2rem, 3vw, 2.4rem); background: #bebcb4; }
+  .enlaces { display: grid; justify-items: start; gap: 0.7rem; margin-top: auto; }
+  .mas { padding: 0.6rem 1.1rem; border-radius: 1.3rem 1.05rem 1.35rem 1rem; background: var(--marino); color: var(--papel); font-weight: 700; transition: background 0.2s; }
+  .mas:hover { background: #303fad; }
+  .visitar { padding-block: 0.2rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
 
   .girar { position: absolute; right: 0.6rem; bottom: 0.2rem; display: grid; place-items: center; width: 3.2rem; cursor: pointer; --ritmo: 3.6s; --fuerza: 1.14; --luz: 60%; }
   .girar > :global(*) { grid-area: 1 / 1; }
   .girar > svg:last-child { position: relative; width: 1.05rem; fill: none; stroke: var(--anil); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-  @media (max-width: 47.9rem) { .pie { display: none; } h3 { font-size: 1.15rem; } }
+  @media (max-width: 47.9rem) {
+    .pie { display: none; }
+    h3 { font-size: 1.15rem; }
+    .frente :global(img), .dibujo { aspect-ratio: 1.32; }
+    .nota { margin-block: 0.8rem auto; font: 550 0.98rem/1.4 var(--font-sans); word-spacing: 0; }
+    .dorso { grid-template-columns: 1.15fr 1fr; }
+    .direccion { padding-bottom: 3.4rem; }
+    .enlaces { gap: 0.4rem; font-size: 0.92rem; }
+    .mas { padding: 0.55rem 0.85rem; }
+    .estampilla { padding: 0.45rem 0.55rem 0.35rem; }
+    .estampilla img { width: 1.7rem; }
+  }
 </style>

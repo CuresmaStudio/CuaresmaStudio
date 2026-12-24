@@ -1,13 +1,13 @@
 ---
 import { enlaces, sitio } from '../data/sitio';
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+import { ancla, base } from '../lib/rutas';
 ---
 <footer>
   <div class="ancho">
-    <a class="marca" href="#inicio">
+    <a class="marca" href={ancla('#inicio', Astro.url.pathname)}>
       <img src={`${base}Barco Blanco Completo.svg`} alt="" width="132" height="141" />cuaresma estudio
     </a>
-    <nav aria-label="Pie de página">{enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}</nav>
+    <nav aria-label="Pie de página">{enlaces.map((e) => <a href={ancla(e.href, Astro.url.pathname)}>{e.texto}</a>)}</nav>
     <p>© {new Date().getFullYear()} {sitio.nombre}</p>
   </div>
 </footer>

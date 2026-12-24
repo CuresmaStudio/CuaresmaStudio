@@ -15,7 +15,7 @@ const postales = (await getCollection('postals')).sort((a, b) => a.data.order - 
     <div class="carrusel" role="group" aria-roledescription="carrusel" aria-label="Proyectos">
       <div class="mesa">
         {postales.map((p, i) => (
-          <div class="puesto" data-lugar={i}><Postal id={p.id} {...p.data} message={p.body} /></div>
+          <div class="puesto" data-lugar={i}><Postal id={p.id} {...p.data} /></div>
         ))}
       </div>
       <div class="mandos">

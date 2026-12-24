@@ -1,0 +1,154 @@
+---
+import { getCollection, render } from 'astro:content';
+import Boton from '../../components/Boton.astro';
+import Marea from '../../components/Marea.astro';
+import Carta from '../../components/proyectos/Carta.astro';
+import Olympo from '../../components/proyectos/Olympo.astro';
+import OpenGym from '../../components/proyectos/OpenGym.astro';
+import Tropicana from '../../components/proyectos/Tropicana.astro';
+import { sitio } from '../../data/sitio';
+import Layout from '../../layouts/Layout.astro';
+import { barcoAzul } from '../../lib/ondas';
+import { base } from '../../lib/rutas';
+import { paginas } from '../../lib/temas';
+
+export async function getStaticPaths() {
+  const lista = (await getCollection('postals', (p) => p.data.pagina)).sort((a, b) => a.data.order - b.data.order);
+  return lista.map((p, i) => ({ params: { id: p.id }, props: { proyecto: p, siguiente: lista[(i + 1) % lista.length] } }));
+}
+
+const { proyecto, siguiente } = Astro.props;
+const { backtitle, resumen, tipo, link, linkText, puntos } = proyecto.data;
+const { Content } = await render(proyecto);
+// Un proyecto nuevo sin pieza ni tema propios usa los de mar.
+const t = paginas[proyecto.id] ?? paginas.gym;
+const s = paginas[siguiente.id] ?? paginas.gym;
+const Pieza = { tropicana: Tropicana, gym: Olympo, carta: Carta, opengym: OpenGym }[proyecto.id];
+---
+<Layout title={`${backtitle} · ${sitio.nombre}`} descripcion={resumen} logoOscuro={!t.oscuro}>
+  <section class="cabeza" data-oscuro={t.oscuro} style={`--fondo:${t.fondo};--color:${t.letra};--letra:${t.letraBoton}`}>
+    <div class="ancho">
+      <div class="presenta">
+        <a class="volver" href={`${base}#trabajos`}><span aria-hidden="true">←</span> Todas las postales</a>
+        <h1>{backtitle}</h1>
+        <p class="resumen">{resumen}</p>
+        <div class="accion">
+          {link
+            ? <Boton href={link} fuera tonos={t.boton}>{linkText}</Boton>
+            : <p class="estado">Todavía no tiene una web pública.</p>}
+        </div>
+      </div>
+      <div class="pieza-marco">{Pieza && <Pieza />}</div>
+    </div>
+    <div class="barco" aria-hidden="true"><div><svg class="barco-svg" viewBox="0 0 126 136" set:html={barcoAzul} /></div></div>
+    <Marea tonos={t.marea} />
+  </section>
+
+  <section class="cuerpo">
+    <div class:list={['ancho', { corto: !puntos.length }]}>
+      <div class="relato">
+        <h2>{tipo}</h2>
+        <Content />
+      </div>
+      {puntos.length > 0 && <dl>{puntos.map((q) => <div><dt>{q.t}</dt><dd>{q.p}</dd></div>)}</dl>}
+    </div>
+    <Marea tonos={['#76b4d2', '#4c5ac2', '#303fad', '#1f2973']} />
+  </section>
+
+  <section class="sigue" data-oscuro="true">
+    <div class="ancho">
+      <a class="siguiente" href={`${base}proyectos/${siguiente.id}/`} style={`background:${s.fondo};color:${s.letra}`}>
+        <span>Siguiente postal</span>
+        <strong>{siguiente.data.backtitle}</strong>
+        <span class="flecha" aria-hidden="true">→</span>
+      </a>
+      <div class="invita">
+        <p>¿Y si la próxima es la tuya?</p>
+        <Boton href={`${base}#contacto`} tonos={['#e05311', '#eb9430', '#f0e7c3']}>Cuéntanos tu idea</Boton>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { ANCHO_BANDA, superficie } from '../../lib/olas';
+
+  // El menú toma el color que contrasta con la sección que tiene debajo.
+  const menu = document.querySelector<HTMLElement>('#abrir-menu')!;
+  const secciones = [...document.querySelectorAll<HTMLElement>('main > section')];
+  const tono = () => {
+    const y = menu.getBoundingClientRect().top + 20;
+    const s = secciones.find((q) => {
+      const marea = q.querySelector<HTMLElement>('.marea');
+      return q.getBoundingClientRect().bottom - (marea ? marea.offsetHeight / 2 : 0) > y;
+    });
+    document.documentElement.style.setProperty('--menu', !s || s.dataset.oscuro === 'true' ? 'var(--papel)' : 'var(--abismo)');
+  };
+  addEventListener('scroll', tono, { passive: true });
+  addEventListener('resize', tono);
+  tono();
+
+  // El barco navega sobre la primera ola de la cabecera, siempre apoyado en el agua.
+  const cabeza = document.querySelector<HTMLElement>('.cabeza')!;
+  const barco = cabeza.querySelector<HTMLElement>('.barco')!;
+  const agua = cabeza.querySelector<SVGSVGElement>('.marea svg')!;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VUELTA = 26000;
+  const navegar = (ahora: number) => {
+    const caja = cabeza.getBoundingClientRect();
+    if (caja.bottom > 0) {
+      const r = agua.getBoundingClientRect();
+      const y = (x: number) => r.top - caja.top + (superficie(0, 34, ((x - r.left) * ANCHO_BANDA) / r.width) * r.height) / agua.viewBox.baseVal.height;
+      const x = quieto ? caja.width * 0.14 : -60 + (caja.width + 120) * ((ahora / VUELTA + 0.12) % 1);
+      const d = 16;
+      const giro = (Math.atan2(y(x + d) - y(x - d), 2 * d) * 180) / Math.PI;
+      barco.style.transform = `translate(${x.toFixed(1)}px, ${(y(x) + 7).toFixed(1)}px) rotate(${giro.toFixed(2)}deg)`;
+    }
+    if (!quieto) requestAnimationFrame(navegar);
+  };
+  navegar(0);
+  if (quieto) new ResizeObserver(() => navegar(0)).observe(cabeza);
+</script>
+
+<style>
+  .cabeza { position: relative; overflow: hidden; background: var(--fondo); color: var(--color); }
+  .cabeza > .ancho { display: grid; gap: 2.5rem; padding-block: clamp(6rem, 9vw, 8.5rem) clamp(4.5rem, 6vw, 6rem); }
+  .volver { display: inline-block; padding-block: 0.6rem; font-weight: 650; }
+  .volver:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .presenta { min-width: 0; }
+  h1 { margin-top: 0.6rem; font: clamp(3.4rem, 7.4vw, 7.5rem)/0.95 var(--font-bushi); text-transform: lowercase; text-wrap: balance; }
+  .resumen { max-width: 27rem; margin-top: 1.4rem; font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 550; line-height: 1.45; }
+  .accion { margin-top: 1.6rem; }
+  .accion :global(.boton) { margin-left: -0.6rem; }
+  .estado { display: inline-block; padding: 0.7rem 1.15rem; border: 1.5px dashed currentColor; border-radius: 1.4rem 1.1rem 1.5rem 1rem; font-weight: 650; }
+  .pieza-marco { position: relative; min-width: 0; }
+  .barco { --talla: clamp(3rem, 4vw, 4rem); color: var(--color); }
+  .cabeza > :global(.marea) { position: relative; }
+
+  .cuerpo { background: var(--papel); }
+  .cuerpo > .ancho { display: grid; gap: 2.5rem; padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(2.5rem, 4vw, 4rem); }
+  h2 { font: clamp(2rem, 3.6vw, 3.4rem)/1.05 var(--font-bushi); }
+  .relato :global(p) { max-width: 36rem; margin-top: 1.2rem; font-size: clamp(1.1rem, 1.35vw, 1.25rem); line-height: 1.6; }
+  dl { display: grid; }
+  dl div { padding-block: 1.15rem; border-top: 1.5px solid #dad4bb; }
+  dl div:last-child { border-bottom: 1.5px solid #dad4bb; }
+  dt { font: 1.35rem/1.2 var(--font-bushi); }
+  dd { margin-top: 0.45rem; font-size: 1.0625rem; line-height: 1.55; }
+
+  .sigue { background: #1f2973; color: var(--papel); }
+  .sigue > .ancho { display: grid; gap: 2.5rem; align-items: center; padding-block: clamp(1.5rem, 2.5vw, 2.5rem) clamp(3rem, 5vw, 4.5rem); }
+  .siguiente { position: relative; display: grid; gap: 0.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); border: 0.7rem solid #fffdf8; rotate: -1deg; box-shadow: 0 1.4rem 2.6rem -1.2rem rgb(0 0 0 / 0.55); transition: rotate 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  .siguiente:hover { rotate: 0.4deg; }
+  .siguiente span { font-weight: 650; }
+  .siguiente strong { padding-right: 3.5rem; font: 400 clamp(2.4rem, 5vw, 4.6rem)/1 var(--font-bushi); text-transform: lowercase; }
+  .siguiente .flecha { position: absolute; right: clamp(1.2rem, 2.5vw, 2.2rem); bottom: clamp(1rem, 2.4vw, 2rem); font-size: 2.4rem; line-height: 1; transition: translate 0.3s; }
+  .siguiente:hover .flecha { translate: 0.5rem; }
+  .invita { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .invita p { font: clamp(1.6rem, 2.4vw, 2.3rem)/1.15 var(--font-bushi); text-wrap: balance; }
+
+  @media (min-width: 62rem) {
+    .cabeza > .ancho { grid-template-columns: 1fr 1.2fr; gap: 4.5rem; align-items: center; }
+    .cuerpo > .ancho:not(.corto) { grid-template-columns: 1fr 1.05fr; gap: 5rem; }
+    .sigue > .ancho { grid-template-columns: 1.35fr 1fr; gap: 4rem; }
+  }
+</style>

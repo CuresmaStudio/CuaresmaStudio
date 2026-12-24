@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import captura from '../../assets/tropicana.webp';
+import Ondas from '../Ondas.astro';
+---
+<div class="pieza">
+  <Ondas familia="sol" />
+  <a href="https://tropicana-lemon.vercel.app/" target="_blank" rel="noopener" aria-label="Abrir la web de Tropicana">
+    <Image src={captura} alt="Portada de la web de Tropicana: «Un paraíso bajo las estrellas»" widths={[600, 1000, 1640]} sizes="(max-width: 62rem) 90vw, 46rem" loading="eager" />
+  </a>
+</div>
+
+<style>
+  .pieza { position: relative; }
+  .pieza > :global(.ondas) { position: absolute; right: -16%; top: -34%; width: 74%; }
+  a { position: relative; display: block; padding: clamp(0.5rem, 0.9vw, 0.8rem); background: #fffdf8; rotate: 1.6deg; box-shadow: 0 2rem 3.5rem -1.5rem rgb(0 0 0 / 0.65); transition: rotate 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  a:hover { rotate: 0deg; }
+  a :global(img) { width: 100%; height: auto; }
+</style>

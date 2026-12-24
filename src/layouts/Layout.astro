@@ -5,9 +5,15 @@ import bushi from '../fonts/bushi.woff2?url';
 import { sitio } from '../data/sitio';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
+import { base } from '../lib/rutas';
 
-const { title = `${sitio.nombre} · Software a medida y automatizaciones` } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+interface Props {
+  title?: string;
+  descripcion?: string;
+  logoOscuro?: boolean;
+}
+
+const { title = `${sitio.nombre} · Software a medida y automatizaciones`, descripcion = sitio.descripcion, logoOscuro = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="es">
@@ -15,18 +21,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={sitio.descripcion} />
+    <meta name="description" content={descripcion} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={sitio.descripcion} />
+    <meta property="og:description" content={descripcion} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#e5d595" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <link rel="preload" href={bushi} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <a class="saltar" href="#servicios">Saltar al contenido</a>
-    <Navbar />
-    <main><slot /></main>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Navbar logoOscuro={logoOscuro} />
+    <main id="contenido"><slot /></main>
     <Footer />
     <script>
       // Solo se animan las ondas que están a la vista.
