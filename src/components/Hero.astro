@@ -53,7 +53,7 @@ let n = 0;
 
 <style>
   /* Pausa muy breve: el lema entra con el primer gesto de scroll y da tiempo a leerlo. */
-  .hero { --avance: 0; --escena: max(100svh, 45rem); height: calc(var(--escena) + 28svh); background: var(--arena); }
+  .hero { --avance: 0; --escena: max(100svh, 45rem); height: calc(var(--escena) + 12svh); background: var(--arena); }
   .escena { position: sticky; top: 0; height: var(--escena); overflow: hidden; isolation: isolate; }
 
   .sol { --ritmo: 4.2s; --fuerza: 1.12; --luz: 0%; position: absolute; top: -15vw; left: -13vw; width: 38vw; transform: translateY(calc(var(--avance) * -6rem)); }
@@ -78,14 +78,14 @@ let n = 0;
   .hero:global(.segundo-texto) h1 { opacity: 0; transform: translateY(-2.5rem) scale(0.95); }
   .hero:global(.segundo-texto) .lema { opacity: 1; transform: none; }
   .oferta { margin-top: 0.9rem; font-size: clamp(1.3rem, 1.8vw, 1.8rem); font-weight: 550; line-height: 1.3; text-wrap: balance; }
-  .idea { position: relative; display: grid; place-items: center; min-width: 17.5rem; height: 5.6rem; margin-top: 1rem; color: var(--papel); font-size: 1.3rem; font-weight: 750; }
+  .idea { position: relative; display: grid; place-items: center; min-width: 14.5rem; height: 4.7rem; margin-top: 1rem; color: var(--papel); font-size: 1.125rem; font-weight: 750; }
   .idea > span { position: relative; translate: 0 -1px; }
   .piedra {
     position: absolute;
-    inset: calc(var(--i) * 0.675rem);
+    inset: calc(var(--i) * 0.56rem);
     /* Cantos desiguales, de piedra; cada anillo reduce su radio para que el grosor sea parejo. */
-    --q: calc(var(--i) * 0.63rem);
-    border-radius: calc(3rem - var(--q)) calc(2.5rem - var(--q)) calc(3.1rem - var(--q)) calc(2.3rem - var(--q)) / calc(2.6rem - var(--q)) calc(3rem - var(--q)) calc(2.4rem - var(--q)) calc(2.9rem - var(--q));
+    --q: calc(var(--i) * 0.52rem);
+    border-radius: calc(2.5rem - var(--q)) calc(2.1rem - var(--q)) calc(2.6rem - var(--q)) calc(1.95rem - var(--q)) / calc(2.2rem - var(--q)) calc(2.5rem - var(--q)) calc(2rem - var(--q)) calc(2.4rem - var(--q));
     background: var(--c);
     transition: scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) calc((2 - var(--i)) * 60ms);
     animation: latido 3s ease-out calc((2 - var(--i)) * 0.24s) infinite;
@@ -130,7 +130,7 @@ let n = 0;
     .gaviotas svg:nth-child(2) { display: none; }
     .lema { font-size: min(12vw, 5.2rem); }
     .lema span { display: block; }
-    .oferta { max-width: 18rem; margin-top: 0.8rem; font-size: 1.2rem; }
+    .oferta { margin-top: 0.8rem; font-size: min(1.2rem, 4.9vw); }
     .escena > :global(.mar) { top: max(69svh, 33rem); width: 165vw; translate: -62% 0; }
   }
   @media (prefers-reduced-motion: reduce) { .gaviotas svg { left: calc(60% + var(--s) * 20%); } }

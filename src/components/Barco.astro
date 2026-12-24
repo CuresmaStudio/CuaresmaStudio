@@ -125,7 +125,7 @@ const [detras, delante] = [['#76b4d2', '#3a91bb'], ['#4c5ac2', '#303fad']];
     ultimoScroll = scrollY;
 
     if (seMovio) {
-      hero.classList.toggle('segundo-texto', scrollY > 24);
+      hero.classList.toggle('segundo-texto', scrollY > 8);
       hero.style.setProperty('--avance', String(limitar(scrollY / hero.offsetHeight)));
       travesia.style.setProperty('--agua', String(bajada));
       const m = menu.getBoundingClientRect();
